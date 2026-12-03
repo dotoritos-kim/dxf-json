@@ -19,6 +19,13 @@ export interface ScannerGroup {
 export class DxfArrayScanner {
   private _pointer: number
   private _eof: boolean
+  /**
+   * Number of `next()` calls past the end of input that returned a virtual
+   * `0 EOF` group without moving the pointer. `rewind()` undoes these first,
+   * so "read past the end, then rewind" does not re-read the last real group
+   * (that used to loop forever, e.g. a DICTIONARY ending with code 3).
+   */
+  private _readsPastEnd = 0
 
   lastReadGroup: ScannerGroup = { code: 0, value: 0 }
 
@@ -42,6 +49,7 @@ export class DxfArrayScanner {
         if (this.debug)
           console.warn("Cannot call 'next' after EOF group has been read")
       }
+      this._readsPastEnd++
       return {
         code: 0,
         value: 'EOF',
@@ -85,7 +93,9 @@ export class DxfArrayScanner {
   }
   rewind(numberOfGroups?: number | undefined) {
     numberOfGroups = numberOfGroups || 1
-    this._pointer = this._pointer - numberOfGroups * 2
+    const virtual = Math.min(numberOfGroups, this._readsPastEnd)
+    this._readsPastEnd -= virtual
+    this._pointer = this._pointer - (numberOfGroups - virtual) * 2
   }
 
   /**

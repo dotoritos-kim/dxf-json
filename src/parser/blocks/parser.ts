@@ -31,6 +31,13 @@ export function parseBlock(curr: ScannerGroup, scanner: DxfArrayScanner) {
   let block: any = {}
 
   while (!isMatched(curr, 0, 'EOF')) {
+    // A block cut off by the end of the section (no ENDBLK): end the block
+    // and leave ENDSEC for parseBlocks. parseEntities stops on ENDSEC
+    // without consuming it, so this used to loop forever.
+    if (isMatched(curr, 0, 'ENDSEC')) {
+      scanner.rewind()
+      return block
+    }
     if (isMatched(curr, 0, 'ENDBLK')) {
       // 당장 ENDBLK 파싱이 없어서 임시로 대충 소비함
       // 소비 안하면 ENTITY에 딸려들어가서 문제 생김
