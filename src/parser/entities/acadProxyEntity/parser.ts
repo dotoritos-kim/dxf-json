@@ -111,6 +111,7 @@ export class AcadProxyEntityParser {
           break
         case 60:
           entity.isVisible = !!curr.value
+          entity.isInvisible = !!curr.value
           break
         case 420:
           entity.color = curr.value as number

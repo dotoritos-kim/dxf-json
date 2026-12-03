@@ -73,7 +73,8 @@ groups are recognised for all entity types.
 | `colorIndex` | `ColorIndex?` | 62 | — | ACI color (0 = BYBLOCK, 256 = BYLAYER). |
 | `lineweight` | `number?` | 370 | — | Lineweight enum value. |
 | `lineTypeScale` | `number?` | 48 | — | Linetype scale (DXF default 1, not filled in). |
-| `isVisible` | `boolean?` | 60 | — | **Raw** boolean of code 60. DXF `60 = 1` means *invisible*, so `isVisible: true` means **hidden**. Absent when code 60 is not written (visible). |
+| `isVisible` | `boolean?` | 60 | — | **Raw** boolean of code 60. DXF `60 = 1` means *invisible*, so `isVisible: true` means **hidden**. Absent when code 60 is not written (visible). **Deprecated** — use `isInvisible`; removed in v1.0. |
+| `isInvisible` | `boolean?` | 60 | — | `true` = entity is hidden (DXF `60 = 1`). Absent when code 60 is not written (visible). Same value as `isVisible`, correct name. |
 | `proxyByte` | `number?` | 92, 160 | — | Byte count of proxy graphics. |
 | `proxyEntity` | `string?` | 310 | — | Proxy graphics, all 310 chunks concatenated into one hex string. |
 | `color` | `ColorInstance?` | 420 | — | True color (24-bit). No fallback from 62. |
@@ -560,7 +561,7 @@ Example (`trace/tc0.partial_dxf`):
   so far are kept, the remaining groups of that entity are skipped, and the
   next entity is parsed normally. A field missing from the output can mean the
   code came after an unknown one.
-- **`isVisible` is inverted.** See section 2: `true` means hidden.
+- **`isVisible` is inverted.** See section 2: `true` means hidden. It is deprecated; read `isInvisible` instead.
 
 ## 5. Numeric precision
 
