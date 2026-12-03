@@ -1,15 +1,9 @@
 import { DxfArrayScanner } from './DxfArrayScanner.ts'
-import { parseHeader } from './header/parser.ts'
-import { parseDxfClasses } from './classes/parser.ts'
-import { parseTables } from './tables/parser.ts'
-import { parseBlocks } from './blocks/parser.ts'
-import { parseEntities } from './entities/parser.ts'
-import { parseObjects } from './objects/parser.ts'
-import { parseThumbnailImage } from './thumbnailImage/parser.ts'
-import { isMatched } from './shared/isMatched.ts'
+import { createEmptyDxf, parseDxfInto } from './parseDxf.ts'
 import type { ParsedDxf } from './types.ts'
 import { asciiDxfToLines, dxfInputToLines } from './shared/dxfInput.ts'
 import type { Readable } from 'readable-stream'
+import { DxfStreamParser } from '../stream-parser/DxfStreamParser.ts'
 
 /** Options for {@link DxfParser} construction. */
 export class DxfParserOptions {
@@ -51,34 +45,42 @@ export class DxfParser extends EventTarget {
     )
   }
 
+  /**
+   * Parse a Node.js `Readable` (or any stream emitting `data`/`end`/`error`).
+   * The input is parsed while it arrives (see {@link DxfStreamParser}), so
+   * the whole file is never held in memory as text.
+   */
   parseStream(stream: Readable) {
-    const chunks: Uint8Array[] = []
-    const self = this
+    const streamParser = new DxfStreamParser({
+      encoding: this._options.encoding,
+      encodingFailureFatal: this._options.encodingFailureFatal,
+      thumbnailImageFormat: this._options.thumbnailImageFormat,
+    })
     return new Promise<ParsedDxf>((res, rej) => {
+      let failed = false
+      const fail = (err: unknown) => {
+        if (failed) return
+        failed = true
+        rej(err)
+      }
       stream.on('data', (chunk: string | Uint8Array) => {
-        if (typeof chunk === 'string') {
-          chunks.push(new TextEncoder().encode(chunk))
-        } else {
-          chunks.push(chunk)
+        if (failed) return
+        try {
+          streamParser.write(chunk)
+        } catch (err) {
+          fail(err)
+          stream.destroy?.()
         }
       })
       stream.on('end', () => {
+        if (failed) return
         try {
-          const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0)
-          const data = new Uint8Array(totalLength)
-          let offset = 0
-          for (const chunk of chunks) {
-            data.set(chunk, offset)
-            offset += chunk.length
-          }
-          res(self.parseBuffer(data))
+          res(streamParser.end())
         } catch (err) {
-          rej(err)
+          fail(err)
         }
       })
-      stream.on('error', (err) => {
-        rej(err)
-      })
+      stream.on('error', fail)
     })
   }
 
@@ -112,48 +114,8 @@ export class DxfParser extends EventTarget {
   }
 
   private parseAll(scanner: DxfArrayScanner) {
-    const dxf: ParsedDxf = {
-      // @ts-ignore
-      header: {},
-      blocks: {},
-      entities: [],
-      tables: {},
-      objects: {
-        byName: {},
-        byTree: undefined,
-      },
-    }
-    let curr = scanner.next()
-
-    while (!isMatched(curr, 0, 'EOF')) {
-      if (isMatched(curr, 0, 'SECTION')) {
-        curr = scanner.next()
-
-        if (isMatched(curr, 2, 'HEADER')) {
-          curr = scanner.next()
-          dxf.header = parseHeader(curr, scanner)
-        } else if (isMatched(curr, 2, 'CLASSES')) {
-          curr = scanner.next()
-          parseDxfClasses(curr, scanner, dxf)
-        } else if (isMatched(curr, 2, 'BLOCKS')) {
-          curr = scanner.next()
-          dxf.blocks = parseBlocks(curr, scanner)
-        } else if (isMatched(curr, 2, 'ENTITIES')) {
-          curr = scanner.next()
-          dxf.entities = parseEntities(curr, scanner)
-        } else if (isMatched(curr, 2, 'TABLES')) {
-          curr = scanner.next()
-          dxf.tables = parseTables(curr, scanner)
-        } else if (isMatched(curr, 2, 'OBJECTS')) {
-          curr = scanner.next()
-          dxf.objects = parseObjects(curr, scanner)
-        } else if (isMatched(curr, 2, 'THUMBNAILIMAGE')) {
-          curr = scanner.next()
-          dxf.thumbnailImage = parseThumbnailImage(curr, scanner, this._options.thumbnailImageFormat)
-        }
-      }
-      curr = scanner.next()
-    }
+    const dxf = createEmptyDxf()
+    parseDxfInto(dxf, scanner, this._options.thumbnailImageFormat)
     return dxf
   }
 }

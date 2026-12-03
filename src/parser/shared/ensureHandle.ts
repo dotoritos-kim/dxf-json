@@ -1,4 +1,4 @@
-let lastHandle = 0
+import { nextHandle } from './handleCounter.ts'
 
 /**
  * Assigns a handle when the entity has none (e.g. R12 files without code 5).
@@ -14,6 +14,7 @@ export function ensureHandle(entity: any) {
   }
 
   if (!entity.handle) {
-    entity.handle = lastHandle++
+    entity.handle = nextHandle()
   }
 }
+
