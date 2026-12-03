@@ -50,7 +50,7 @@ describe('BLOCK without ENDBLK does not hang', () => {
       '0', 'ENDSEC', '0', 'EOF',
     ])
     expect(Object.keys(dxf.blocks)).toEqual(['A', 'B'])
-    expect(dxf.blocks.B.entities.map((e: any) => e.type)).toEqual(['LINE'])
+    expect(dxf.blocks.B.entities!.map((e: any) => e.type)).toEqual(['LINE'])
   })
 
   it('stray ENDSEC inside a block', { timeout: 2000 }, () => {
