@@ -593,6 +593,6 @@ Example (`trace/tc0.partial_dxf`):
   entities without code 5 are numbers (see Readme "Parsing Notes").
 - **`DxfStreamParser` returns the full result.** It used to fill only scalar
   HEADER variables (`entities`, `blocks`, `tables` were empty and point header
-  variables such as `$EXTMIN` were missing). It now collects all chunks and
-  parses them with the same code as `DxfParser.parseBuffer`, so its `dxf` equals
-  the `DxfParser` result. It keeps the whole file in memory until the last chunk.
+  variables such as `$EXTMIN` were missing). It now parses ASCII DXF
+  incrementally with the same section parsers as `DxfParser.parseBuffer`, so its
+  `dxf` equals the `DxfParser` result, without keeping the whole file in memory.

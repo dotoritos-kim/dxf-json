@@ -211,9 +211,47 @@ return parser.parseSync(buffer)
 ```ts
 import fs from 'fs'
 const parser = new DxfParser()
-const fileStream = fs.createReadStream('dxf file path', { encoding: 'utf8' })
+const fileStream = fs.createReadStream('dxf file path')
 return await parser.parseStream(fileStream)
 ```
+
+The stream is parsed while it is read (see `DxfStreamParser` below), so the
+file text is never held in memory as a whole.
+
+If the stream emits strings (e.g. `{ encoding: 'utf8' }`), they are used as
+already-decoded text and the `encoding` option does not apply; emit raw bytes
+to decode with another encoding. A stream must not mix string and byte chunks.
+
+### `DxfStreamParser` (large files)
+
+Push chunks as they arrive and receive entities one by one. The final
+`dxf` is the same as `DxfParser.parseBuffer` returns for the same input.
+
+```ts
+import { DxfStreamParser } from 'dxf-json'
+
+const parser = new DxfStreamParser({ retainEntities: false })
+parser.addEventListener('entity', (e) => {
+  const entity = (e as CustomEvent).detail // one parsed entity
+})
+parser.addEventListener('section', (e) => console.log('done:', (e as CustomEvent).detail))
+
+for await (const chunk of fs.createReadStream('big.dxf')) parser.write(chunk)
+const dxf = parser.end() // header, tables, blocks, objects (entities empty when retainEntities is false)
+
+// or: await parser.parseIterable(readable)
+//     await parser.parseReadableStream((await fetch(url)).body!)
+```
+
+Options: `encoding`, `encodingFailureFatal`, `thumbnailImageFormat`,
+`retainEntities` (default `true`), `entityBatchGroups` (groups per entity batch,
+default `4096`).
+
+- ASCII DXF is parsed incrementally: each section when its `ENDSEC` arrives,
+  ENTITIES in batches. Only the current section/batch is kept as raw text.
+- Malformed input that a section parser cannot handle in isolation is
+  buffered from that point and parsed exactly like `DxfParser`.
+- Binary DXF is accepted but buffered until `end()`.
 
 ### `parseUrl`
 
@@ -253,9 +291,8 @@ Numeric precision:
 - 64-bit integer codes (160-169) are `number`, so values above 2^53 are rounded.
   This is a known limit; changing it would change the return type.
 - Handles stay hex strings and are never rounded.
-- `DxfStreamParser` now returns the same full result as `DxfParser` (it used to
-  fill only scalar header variables). It holds the whole file in memory until
-  the last chunk.
+- `DxfStreamParser` returns the same full result as `DxfParser` and parses
+  ASCII DXF incrementally (see above).
 
 See [docs/return-types.md](docs/return-types.md#5-numeric-precision) for details.
 
