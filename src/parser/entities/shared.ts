@@ -25,19 +25,22 @@ export interface CommonDxfEntity {
   /** @default 1 If not presented */
   lineTypeScale?: number
   /**
-   * `true` if this entity is **invisible**.
+   * Raw boolean of DXF group code 60 (`!!value`).
    *
-   * The reason for inverted logic was early stage's misunderstanding.
+   * NOTE: In DXF, 60 means *invisibility* (0 = visible, 1 = invisible).
+   * This field keeps the raw value for backward compatibility, so
+   * `isVisible === true` actually means the entity is **hidden**,
+   * and the field is absent when code 60 is not written (visible).
    *
-   * Parsed by group code `60`
-   *
-   * @deprecated Use `isInvisible` instead. This will be removed at v1.0.0
+   * @deprecated The name is misleading. Use {@link CommonDxfEntity.isInvisible}
+   * instead. This field will be removed in v1.0.
    */
   isVisible?: boolean
   /**
-   * `true` if this entity is **invisible**.
+   * Entity invisibility, DXF group code 60 (0 = visible, 1 = invisible).
    *
-   * Parsed by group code `60`
+   * `true` means the entity is hidden. Absent when code 60 is not written,
+   * which means the entity is visible.
    */
   isInvisible?: boolean
   /**
@@ -145,9 +148,9 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
     code: 60,
     name: 'isVisible',
     parser: (curr, _, entity) => {
-      entity.isInvisible = curr.value === 1
-      /** see https://github.com/dotoritos-kim/dxf-json/issues/148 */
-      return !!entity.isInvisible
+      const invisible = ToBoolean(curr)
+      entity.isInvisible = invisible
+      return invisible
     },
   },
   {
