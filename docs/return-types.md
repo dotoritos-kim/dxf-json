@@ -545,6 +545,20 @@ Example (`trace/tc0.partial_dxf`):
 }
 ```
 
+### 3.7 3DFACE
+
+- Exported type: `FaceEntity` (`src/parser/entities/face/types.ts`)
+- Discriminator: `type === '3DFACE'`
+
+| Field | TS type | Code | Default | Meaning |
+| ----- | ------- | ---- | ------- | ------- |
+| `subclassMarker` | `'AcDbFace'` | 100 | — | Subclass marker |
+| `vertices` | `Point3D[]` | 10-13 (+20-23, 30-33) | — | Corners 1-4 (index = code − 10) |
+| `invisibleEdges` | `number?` | 70 | — (absent if the file has no 70) | Invisible edge flags, raw value. Bit-coded (`FaceEdgeInvisibility`): 1 = first edge, 2 = second, 4 = third, 8 = fourth edge is invisible |
+
+`invisibleEdges` is the integer as written; the parser does not decide which
+edges to draw. The older `shape` member of `FaceEntity` is never filled.
+
 ## 4. Behaviour notes
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows
