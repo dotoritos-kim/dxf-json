@@ -78,6 +78,14 @@ export interface DimensionEntityCommon
   extrusionDirection?: Point3D
   /** Dimension style name */
   styleName: string
+  /**
+   * Insertion point for clones of a dimension—Baseline and Continue (in OCS).
+   *
+   * Parsed by group code `(12, 22, 32)`. It is read from the common
+   * `AcDbDimension` group (R12 style) as well as from `AcDbAlignedDimension`.
+   * When both groups have it, the `AcDbAlignedDimension` value is kept.
+   */
+  insertionPoint?: Point3D
 }
 
 /**
@@ -94,8 +102,6 @@ export interface AlignedDimensionEntity extends DimensionEntityCommon {
    * This is so confusing, but as we're following DXF spec, we used the one in data as is.
    */
   subclassMarker: 'AcDbAlignedDimension' | 'AcDbRotatedDimension'
-  /** Insertion point for clones of a dimension—Baseline and Continue (in OCS) */
-  insertionPoint?: Point3D
   /**
    * Point defined by group code `(13, 23, 33)`. This specifies the start point of
    * the **first extension line**.

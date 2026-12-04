@@ -577,6 +577,13 @@ Example (`trace/tc0.partial_dxf`):
   longer than 255 characters) is appended to it. `data` keeps its old value
   (group 3 chunks before the first group 1, plus the first group 1); read
   `dataLines` for the whole data.
+- **`insertionPoint` (DIMENSION, ARC_DIMENSION).** `Point3D`, optional, group
+  codes `12/22/32`: insertion point for clones of a dimension (Baseline and
+  Continue), in OCS. It was read only inside `AcDbAlignedDimension`; it is now
+  also read from the common `AcDbDimension` group (R12 files without subclass
+  markers, and writers that put it there), for every dimension type. When both
+  groups have it, the `AcDbAlignedDimension` value is kept whatever the order;
+  a repeated `12` in the common group keeps its first value.
 - **`isVisible` is inverted.** See section 2: `true` means hidden. It is deprecated; read `isInvisible` instead.
 
 ## 5. Numeric precision
