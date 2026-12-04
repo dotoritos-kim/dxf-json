@@ -6,6 +6,7 @@ import { parseBlocks } from './blocks/parser.ts'
 import { parseEntities } from './entities/parser.ts'
 import { parseObjects } from './objects/parser.ts'
 import { parseThumbnailImage } from './thumbnailImage/parser.ts'
+import { parseAcdsData } from './acdsData/parser.ts'
 import { isMatched } from './shared/isMatched.ts'
 import type { ParsedDxf } from './types.ts'
 
@@ -86,6 +87,9 @@ export function parseSectionInto(
         scanner,
         thumbnailImageFormat,
       )
+      return true
+    case 'ACDSDATA':
+      dxf.acdsData = parseAcdsData(scanner.next(), scanner)
       return true
   }
   return false

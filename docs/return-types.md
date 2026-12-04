@@ -41,6 +41,7 @@ interface ParsedDxf {
     byTree?: CommonDXFObject
   }
   thumbnailImage?: { size: number; data: string | Buffer }
+  acdsData?: AcdsData
 }
 ```
 
@@ -54,6 +55,21 @@ interface ParsedDxf {
 | `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`). Other object types are skipped. |
 | `objects.byTree` | —                     | Declared in the type but currently always `undefined`. |
 | `thumbnailImage` | `THUMBNAILIMAGE`      | Present only when the section exists (usually BMP data). |
+| `acdsData`       | `ACDSDATA`            | R2013+. Present only when the section exists (before this, the section was silently skipped). Raw, see below. |
+
+`AcdsData` (`src/parser/acdsData/types.ts`) keeps the section as read; nothing
+is decoded (the 310 data of `AcDb3DSolid_ASM_Data` records is SAB, the ACIS
+data of 3DSOLID/REGION/BODY/SURFACE in R2013+ files):
+
+| Field | Type | Notes |
+| ----- | ---- | ----- |
+| `groups` | `{ code, value }[]` | Groups before the first record (`70`, `71`, ...). |
+| `schemas[]` | `{ schemaIndex?, name?, groups }` | One per `0 ACDSSCHEMA`. `schemaIndex` = first `90`, `name` = first `1` (e.g. `AcDb3DSolid_ASM_Data`). |
+| `records[]` | `{ schemaIndex?, entityHandle?, groups }` | One per `0 ACDSRECORD`. `schemaIndex` = first `90`; `entityHandle` = the `320` after `2 AcDbDs::ID` (handle of the owning entity, e.g. a 3DSOLID). |
+
+`groups` lists every group of the record in file order (the leading `0` not
+included). A run of consecutive `310` groups becomes one group whose value is
+the joined hex string, upper-cased so ASCII and binary DXF give the same value.
 
 ## 2. Common entity fields
 
@@ -577,6 +593,11 @@ Example (`trace/tc0.partial_dxf`):
   longer than 255 characters) is appended to it. `data` keeps its old value
   (group 3 chunks before the first group 1, plus the first group 1); read
   `dataLines` for the whole data.
+- **`hasRevisionGuid` / `guid` (3DSOLID, BODY, REGION).** New fields, groups
+  `290` and `2` of AcDbModelerGeometry (R2013+), same names as the SURFACE
+  family. In R2013+ files these entities have no group `1`/`3` data; their
+  ACIS data is in `acdsData.records` (match `entityHandle` to the entity
+  `handle`).
 - **`isVisible` is inverted.** See section 2: `true` means hidden. It is deprecated; read `isInvisible` instead.
 
 ## 5. Numeric precision

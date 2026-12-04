@@ -3,11 +3,22 @@ import {
   createRecordParser,
   DXFParserSnippet,
   Identity,
+  ToBoolean,
 } from '../../shared/parserGenerator.ts'
 import { CommonEntitySnippets, createLongStringSnippet } from '../shared.ts'
 import type { BodyEntity } from './types.ts'
 
 const BodyEntityParserSnippets: DXFParserSnippet[] = [
+  {
+    code: 2,
+    name: 'guid',
+    parser: Identity,
+  },
+  {
+    code: 290,
+    name: 'hasRevisionGuid',
+    parser: ToBoolean,
+  },
   ...createLongStringSnippet('data', 'dataLines'),
   {
     code: 70,

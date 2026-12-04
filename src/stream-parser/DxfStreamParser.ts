@@ -73,6 +73,7 @@ const KNOWN_SECTIONS = new Set([
   'ENTITIES',
   'OBJECTS',
   'THUMBNAILIMAGE',
+  'ACDSDATA',
 ])
 
 /**

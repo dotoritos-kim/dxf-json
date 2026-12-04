@@ -12,4 +12,8 @@ export interface RegionEntity extends CommonDxfEntity {
    * each following group 3 is appended to it.
    */
   dataLines?: string[]
+  /** Group 290 of AcDbModelerGeometry (R2013+) */
+  hasRevisionGuid?: boolean
+  /** Revision GUID (group 2 of AcDbModelerGeometry, R2013+) */
+  guid?: string
 }
