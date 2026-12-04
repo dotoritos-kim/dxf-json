@@ -4,9 +4,31 @@ import {
   Identity,
   ToBoolean,
 } from '../../shared/parserGenerator.ts'
+import { XDataParserSnippets } from '../../shared/xdata/parser.ts'
 import { CommonTableEntryParserSnippets } from '../shared.ts'
 
 const LayerTableParserSnippets: DXFParserSnippet[] = [
+  ...XDataParserSnippets,
+  {
+    code: 440,
+    name: 'transparency',
+    parser: Identity,
+  },
+  {
+    code: 430,
+    name: 'colorName',
+    parser: Identity,
+  },
+  {
+    code: 420,
+    name: 'trueColor',
+    parser: Identity,
+  },
+  {
+    code: 348,
+    name: 'unknown348HardId',
+    parser: Identity,
+  },
   {
     code: 347,
     name: 'materialObjectId',
