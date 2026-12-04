@@ -283,6 +283,26 @@ describe('binaryDxf', () => {
     )
 
     const binaryResult = parser.parseBuffer(binary)
-    expect(binaryResult).toMatchObject(asciiResult)
+    // Binary chunk groups (310-319) decode to lowercase hex while ASCII keeps
+    // the file's case. Raw groups kept as { code, value } (e.g. XRECORD data)
+    // expose this difference, so compare them case-insensitively.
+    const upperChunks = (node: any): any => {
+      if (Array.isArray(node)) return node.map(upperChunks)
+      if (node && typeof node === 'object') {
+        if (
+          typeof node.code === 'number' &&
+          node.code >= 310 &&
+          node.code < 320 &&
+          typeof node.value === 'string'
+        ) {
+          return { ...node, value: node.value.toUpperCase() }
+        }
+        return Object.fromEntries(
+          Object.entries(node).map(([k, v]) => [k, upperChunks(v)]),
+        )
+      }
+      return node
+    }
+    expect(upperChunks(binaryResult)).toMatchObject(upperChunks(asciiResult))
   })
 })

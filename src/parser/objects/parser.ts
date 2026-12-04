@@ -6,7 +6,17 @@ import {
 } from '../shared/parserGenerator.ts'
 import { LayoutSnippets } from './layout/parser.ts'
 import { PlotSettingsSnippets } from './plotSettings/parser.ts'
-import { DictionarySnippets } from './dictionary/parser.ts'
+import {
+  DictionarySnippets,
+  DictionaryWithDefaultSnippets,
+} from './dictionary/parser.ts'
+import { XRecordDXFObjectSnippet } from './xrecord/parser.ts'
+import { ScaleSnippets } from './scale/parser.ts'
+import { DictionaryVarSnippets } from './dictionaryVar/parser.ts'
+import { WipeoutVariablesSnippets } from './wipeoutVariables/parser.ts'
+import { RasterVariablesSnippets } from './rasterVariables/parser.ts'
+import { SortentsTableSnippets } from './sortentsTable/parser.ts'
+import { CommonObjectSnippets } from './shared.ts'
 import { SpatialFilterSnippets } from './spatial_filter/parser.ts'
 import { ImageDefSnippets } from './imageDef/parser.ts'
 import { MLeaderStyleSnippets } from './mleaderStyle/parser.ts'
@@ -29,6 +39,13 @@ const ObjectSchemas: Record<string, DXFParserSnippet[]> = {
   LAYER_FILTER: LayerFilterSnippets,
   LAYER_INDEX: LayerIndexSnippets,
   DIMASSOC: DimAssocSnippets,
+  ACDBDICTIONARYWDFLT: DictionaryWithDefaultSnippets,
+  XRECORD: XRecordDXFObjectSnippet,
+  SCALE: ScaleSnippets,
+  DICTIONARYVAR: DictionaryVarSnippets,
+  WIPEOUTVARIABLES: WipeoutVariablesSnippets,
+  RASTERVARIABLES: RasterVariablesSnippets,
+  SORTENTSTABLE: SortentsTableSnippets,
 }
 
 export function parseObjects(curr: ScannerGroup, scanner: DxfArrayScanner) {
@@ -36,7 +53,11 @@ export function parseObjects(curr: ScannerGroup, scanner: DxfArrayScanner) {
 
   while (curr.code !== 0 || !['EOF', 'ENDSEC'].includes(curr.value)) {
     const objectName = curr.value as string
-    const snippets = ObjectSchemas[objectName]
+    // Object types without a dedicated parser still keep their common
+    // fields (handle, ownerObjectId, 102 extensions) instead of being dropped.
+    const snippets = Object.prototype.hasOwnProperty.call(ObjectSchemas, objectName)
+      ? ObjectSchemas[objectName]
+      : CommonObjectSnippets
 
     if (curr.code === 0 && snippets?.length) {
       const parser = createRecordParser(snippets)
