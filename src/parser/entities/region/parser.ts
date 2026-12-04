@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
 } from '../../shared/parserGenerator.ts'
@@ -8,7 +8,7 @@ import { CommonEntitySnippets, createLongStringSnippet } from '../shared.ts'
 import type { RegionEntity } from './types.ts'
 
 const RegionEntityParserSnippets: DXFParserSnippet[] = [
-  ...createLongStringSnippet('data'),
+  ...createLongStringSnippet('data', 'dataLines'),
   {
     code: 70,
     name: 'version',
@@ -24,7 +24,7 @@ const RegionEntityParserSnippets: DXFParserSnippet[] = [
 
 export class RegionEntityParser {
   static ForEntityName = 'REGION'
-  private parser = createParser(RegionEntityParserSnippets)
+  private parser = createRecordParser(RegionEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

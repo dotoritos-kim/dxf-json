@@ -5,6 +5,7 @@ import {
   Identity,
   PointParser,
   createParser,
+  createRecordParser,
 } from '../../shared/parserGenerator.ts'
 import type { MLineEntity } from './types.ts'
 
@@ -130,7 +131,7 @@ export const MLineDXFEntitySnippet: DXFParserSnippet[] = [
 
 export class MLineEntityParser {
   static ForEntityName = 'MLINE'
-  private parser = createParser(MLineDXFEntitySnippet)
+  private parser = createRecordParser(MLineDXFEntitySnippet)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): MLineEntity {
     const entity = {} as any

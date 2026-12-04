@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
 } from '../../shared/parserGenerator.ts'
@@ -18,7 +18,7 @@ const SolidEntityParserSnippets: DXFParserSnippet[] = [
     name: 'subclassMarker',
     parser: Identity,
   },
-  ...createLongStringSnippet('data'),
+  ...createLongStringSnippet('data', 'dataLines'),
   {
     code: 70,
     name: 'version',
@@ -32,7 +32,7 @@ const SolidEntityParserSnippets: DXFParserSnippet[] = [
 
 export class Solid3DEntityParser {
   static ForEntityName = '3DSOLID'
-  private parser = createParser(SolidEntityParserSnippets)
+  private parser = createRecordParser(SolidEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

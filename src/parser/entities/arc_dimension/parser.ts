@@ -5,7 +5,7 @@ import {
   Identity,
   PointParser,
   ToBoolean,
-  createParser,
+  createRecordParser,
 } from '../../shared/parserGenerator.ts'
 import { DimStyleVariablesSchema } from '../../tables/dimStyle/consts.ts'
 import { CommonDimensionSnippets } from '../dimension/parser.ts'
@@ -82,7 +82,7 @@ export class ArcDimensionParser {
     curr: ScannerGroup,
   ): ArcDimensionEntity {
     const entity = {} as ArcDimensionEntity
-    const parser = createParser(ArcDimensionEntitySnippet)
+    const parser = createRecordParser(ArcDimensionEntitySnippet)
     parser(curr, scanner, entity)
     return entity
   }

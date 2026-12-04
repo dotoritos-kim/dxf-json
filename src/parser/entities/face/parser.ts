@@ -3,7 +3,7 @@ import {
   DXFParserSnippet,
   Identity,
   PointParser,
-  createParser,
+  createRecordParser,
 } from '../../shared/parserGenerator.ts'
 import { CommonEntitySnippets } from '../shared.ts'
 import type { FaceEntity } from './types.ts'
@@ -40,7 +40,7 @@ const FaceEntityParserSnippets: DXFParserSnippet[] = [
 export class FaceEntityParser {
   static ForEntityName = '3DFACE'
 
-  private parser = createParser(FaceEntityParserSnippets)
+  private parser = createRecordParser(FaceEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): FaceEntity {
     const entity = {} as any

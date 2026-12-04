@@ -1,5 +1,5 @@
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -90,7 +90,7 @@ const SectionEntityParserSnippets: DXFParserSnippet[] = [
 
 export class SectionEntityParser {
   static ForEntityName = 'SECTION'
-  private parser = createParser(
+  private parser = createRecordParser(
     SectionEntityParserSnippets,
     DefaultSectionEntity,
   )

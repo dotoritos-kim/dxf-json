@@ -7,6 +7,11 @@ export interface SurfaceEntityBase extends CommonDxfEntity {
   version?: number
   /** Proprietary (ACIS) data. Absent in R2013+ (stored in AcDsData section) */
   data?: string
+  /**
+   * Every proprietary data line in file order: each group 1 starts a line,
+   * each following group 3 is appended to it.
+   */
+  dataLines?: string[]
   /** Group 290 of AcDbModelerGeometry */
   hasRevisionGuid?: boolean
   /** Revision GUID (group 2 of AcDbModelerGeometry) */

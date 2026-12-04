@@ -1,5 +1,5 @@
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -247,4 +247,4 @@ const VPortTableParserSnippets: DXFParserSnippet[] = [
   ...CommonTableEntryParserSnippets,
 ]
 
-export const parseVPortTable = createParser(VPortTableParserSnippets)
+export const parseVPortTable = createRecordParser(VPortTableParserSnippets)

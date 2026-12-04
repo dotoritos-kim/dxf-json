@@ -4,7 +4,7 @@ import {
   type DXFParserSnippet,
   Identity,
   ToBoolean,
-  createParser,
+  createRecordParser,
 } from '../../shared/parserGenerator.ts'
 import type { SunEntity } from './types.ts'
 
@@ -81,7 +81,7 @@ export const SunEntityParserSnippets: DXFParserSnippet[] = [
 
 export class SunEntityParser {
   static ForEntityName = 'SUN'
-  private parser = createParser(SunEntityParserSnippets)
+  private parser = createRecordParser(SunEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): SunEntity {
     const entity = { layer: '' } as any

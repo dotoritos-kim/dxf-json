@@ -1,5 +1,5 @@
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
 } from '../../shared/parserGenerator.ts'
@@ -24,4 +24,4 @@ export const AppIdTableParserSnippets: DXFParserSnippet[] = [
   ...CommonTableEntryParserSnippets,
 ]
 
-export const parseAppIdTableEntry = createParser(AppIdTableParserSnippets)
+export const parseAppIdTableEntry = createRecordParser(AppIdTableParserSnippets)

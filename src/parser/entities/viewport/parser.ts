@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -256,7 +256,7 @@ export class ViewportParser {
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): ViewportEntity {
     const entity = {} as ViewportEntity
-    const parser = createParser(ViewportParserSnippets)
+    const parser = createRecordParser(ViewportParserSnippets)
     parser(curr, scanner, entity)
     return entity
   }

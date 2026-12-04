@@ -1,5 +1,9 @@
 import type { DxfArrayScanner, ScannerGroup } from '../DxfArrayScanner.ts'
-import { createParser, DXFParserSnippet } from '../shared/parserGenerator.ts'
+import {
+  createParser,
+  createRecordParser,
+  DXFParserSnippet,
+} from '../shared/parserGenerator.ts'
 import { LayoutSnippets } from './layout/parser.ts'
 import { PlotSettingsSnippets } from './plotSettings/parser.ts'
 import { DictionarySnippets } from './dictionary/parser.ts'
@@ -35,7 +39,7 @@ export function parseObjects(curr: ScannerGroup, scanner: DxfArrayScanner) {
     const snippets = ObjectSchemas[objectName]
 
     if (curr.code === 0 && snippets?.length) {
-      const parser = createParser(snippets)
+      const parser = createRecordParser(snippets)
       const parsedObject = { name: objectName } as any
 
       curr = scanner.next()

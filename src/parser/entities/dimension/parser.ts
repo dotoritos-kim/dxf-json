@@ -7,6 +7,7 @@ import {
   Identity,
   PointParser,
   createParser,
+  createRecordParser,
 } from '../../shared/parserGenerator.ts'
 import { CommonEntitySnippets } from '../shared.ts'
 import type { DimensionEntity } from './types.ts'
@@ -223,7 +224,7 @@ export class DimensionParser {
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): DimensionEntity {
     const entity = {} as DimensionEntity
-    const parser = createParser(DimensionSnippets)
+    const parser = createRecordParser(DimensionSnippets)
     parser(curr, scanner, entity)
     return entity
   }

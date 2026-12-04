@@ -309,17 +309,15 @@ describe('SHAPE / O 순서·중복', () => {
     })
   })
 
-  test('O-02 단일 코드 중복 → 파싱 중단, 이후 필드 유실 (현재 동작)', () => {
-    const { entity, next } = parseShape([
+  test('O-02 단일 코드 중복 → 첫 값 유지, 이후 필드는 계속 파싱', () => {
+    const { entity } = parseShape([
       ...head(),
       [40, 1],
       [40, 2],
-      [2, 'LOST'],
+      [2, 'KEPT'],
     ])
     expect(entity.size).toBe(1)
-    expect(entity.shapeName).toBeUndefined()
-    // 스캐너는 중복된 그룹에 되감겨 있음
-    expect(next).toMatchObject({ code: 40, value: 2 })
+    expect(entity.shapeName).toBe('KEPT')
   })
 
   test('O-03 중복 코드가 있어도 parseEntities 는 다음 엔티티를 잃지 않음', () => {
@@ -383,7 +381,7 @@ describe('SHAPE / S 구조 적대적', () => {
     expect(list[1].handle).toBe('X')
   })
 
-  test('S-04 알 수 없는 그룹코드 → 이후 필드 유실, 다음 엔티티 유지 (현재 동작)', () => {
+  test('S-04 알 수 없는 그룹코드 → 건너뛰고 이후 필드 파싱, 다음 엔티티 유지', () => {
     const list = parseList([
       [0, 'SHAPE'],
       ...head('U'),
@@ -397,7 +395,8 @@ describe('SHAPE / S 구조 적대적', () => {
     ])
     expect(list.map((e) => e.type)).toEqual(['SHAPE', 'LINE'])
     expect(list[0].insertionPoint).toEqual({ x: 1, y: 2, z: 3 })
-    expect(list[0].shapeName).toBeUndefined()
+    expect(list[0].size).toBe(5)
+    expect(list[0].shapeName).toBe('AFTER')
   })
 
   test('S-05 잘못된 타입(문자열 좌표) → NaN', () => {

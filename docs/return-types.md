@@ -556,11 +556,27 @@ Example (`trace/tc0.partial_dxf`):
   become `true` when non-zero instead of throwing. A point whose `20` (y) group
   is missing gets `y = 0`. `ENDBLK` without `100 AcDbBlockEnd` (R12) still ends
   the block.
-- **Unknown group codes.** When an entity or object contains a group code its
-  parser does not know, parsing of that entity stops at that code: fields read
-  so far are kept, the remaining groups of that entity are skipped, and the
-  next entity is parsed normally. A field missing from the output can mean the
-  code came after an unknown one.
+- **Records are read to the end.** Every entity, table entry, object and
+  class is read up to the next group code `0`. A group code its parser does not
+  know is skipped (not stored) and the groups after it are still parsed. When a
+  single-value group code appears twice in a record, the first value is kept
+  and the repeat is skipped. Before this, parsing of the record stopped at the
+  first unknown or repeated code, so fields after it (for example a
+  DIMENSION's `styleName`/`subDefinitionPoint1`, BLOCK_RECORD `insertionUnits`,
+  DIMSTYLE `DIMTDEC`, trailing `xdata`) were missing. No field was renamed;
+  those fields are now filled when the file has them. Nested blocks (xdata,
+  `102` groups, MULTILEADER `CONTEXT_DATA{`, HATCH boundary paths, ...) keep
+  their own boundaries. A `101 Embedded Object` group (for example the MTEXT
+  inside a multiline ATTRIB/ATTDEF) still ends the record's own fields: the
+  embedded groups are skipped so they are not mistaken for the parent's
+  fields. `npm run compare:parse -- <file-or-folder>` compares
+  the output with the published package (default `dxf-json@0.19.0`).
+- **`dataLines` (3DSOLID, BODY, REGION, SURFACE family).** New field,
+  `string[]`. Every proprietary (ACIS) data line in file order: each group `1`
+  starts a line and each following group `3` (continuation of a group 1
+  longer than 255 characters) is appended to it. `data` keeps its old value
+  (group 3 chunks before the first group 1, plus the first group 1); read
+  `dataLines` for the whole data.
 - **`isVisible` is inverted.** See section 2: `true` means hidden. It is deprecated; read `isInvisible` instead.
 
 ## 5. Numeric precision

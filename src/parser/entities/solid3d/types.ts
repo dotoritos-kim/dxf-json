@@ -7,6 +7,11 @@ export interface Solid3DEntity extends CommonDxfEntity {
   version: number
   /** Proprietary data */
   data: string
+  /**
+   * Every proprietary data line in file order: each group 1 starts a line,
+   * each following group 3 is appended to it.
+   */
+  dataLines?: string[]
   /** Soft-owner ID/handle to history object */
   historyObjectSoftId: string
 }

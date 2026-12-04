@@ -395,14 +395,14 @@ describe('O: 순서 뒤섞임/중복', () => {
     expect(e).toMatchObject({ uIsolineCount: 8, vIsolineCount: 9 })
   })
 
-  test('O-02 중복 스칼라 코드: 첫 값 유지, 이후 필드는 버림, 다음 엔티티 유지 (문서화)', () => {
+  test('O-02 중복 스칼라 코드: 첫 값 유지, 이후 필드도 파싱, 다음 엔티티 유지', () => {
     const { entities } = parse(
       [...header('SURFACE'), [100, 'AcDbSurface'], [71, 1], [71, 2], [72, 7]],
       line,
     )
     const e = entities[0] as any
     expect(e.uIsolineCount).toBe(1)
-    expect(e).not.toHaveProperty('vIsolineCount')
+    expect(e.vIsolineCount).toBe(7)
     expect(entities.map((x) => x.type)).toEqual(['SURFACE', 'LINE'])
   })
 
@@ -462,14 +462,14 @@ describe('S: 구조 적대적', () => {
     expect((entities[0] as any).vIsolineCount).toBe(5)
   })
 
-  test('S-03b 중간 알 수 없는 그룹코드: 이후 필드는 버려짐, 다음 엔티티 유지 (문서화)', () => {
+  test('S-03b 중간 알 수 없는 그룹코드: 건너뛰고 이후 필드 파싱, 다음 엔티티 유지', () => {
     const { entities } = parse(
       [...header('SURFACE'), [999, 'x'], ...surfaceTail],
       line,
     )
     expect(entities.map((e) => e.type)).toEqual(['SURFACE', 'LINE'])
     expect(entities[0]).toMatchObject({ handle: 'A1', version: 1 })
-    expect(entities[0]).not.toHaveProperty('uIsolineCount')
+    expect(entities[0]).toHaveProperty('uIsolineCount')
   })
 
   test('S-04 잘못된 타입 값(정수 코드에 문자열)', () => {

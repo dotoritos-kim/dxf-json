@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -53,7 +53,7 @@ const EllipseEntityParserSnippets: DXFParserSnippet[] = [
 
 export class EllipseEntityParser {
   static ForEntityName = 'ELLIPSE'
-  private parser = createParser(
+  private parser = createRecordParser(
     EllipseEntityParserSnippets,
     DefaultEllipseEnitty,
   )

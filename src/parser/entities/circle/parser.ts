@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -44,7 +44,10 @@ const CircleEntityParserSnippets: DXFParserSnippet[] = [
 
 export class CircleEntityParser {
   static ForEntityName = 'CIRCLE'
-  private parser = createParser(CircleEntityParserSnippets, DefaultCircleEntity)
+  private parser = createRecordParser(
+    CircleEntityParserSnippets,
+    DefaultCircleEntity,
+  )
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

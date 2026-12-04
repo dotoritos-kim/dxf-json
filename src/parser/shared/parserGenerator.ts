@@ -50,10 +50,41 @@ export type DXFParser = (
   target: any,
 ) => boolean
 
-export function createParser(
+export interface CreateParserOptions {
+  /**
+   * Parse a whole record: keep reading until the next group code 0.
+   *
+   * Without this flag the parser stops (and rewinds) at the first group code
+   * it has no snippet for, or when a non-multiple snippet's code repeats.
+   * That is required for nested sub-parsers (xdata, 102 groups, CONTEXT_DATA
+   * blocks, ...) so they can hand control back to their caller, but at the
+   * top level of a record (entity, table entry, object, class) it silently
+   * dropped every group after the first unknown one.
+   *
+   * With this flag such groups are skipped (not stored) and parsing goes on
+   * with the same context, so already parsed values are never overwritten
+   * (a repeated non-multiple code keeps its first value).
+   */
+  toRecordEnd?: boolean
+}
+
+/**
+ * `createParser` for the top level of a record. Reads until the next code 0;
+ * unknown or repeated groups are skipped instead of ending the record.
+ */
+export function createRecordParser(
   snippets: DXFParserSnippet[],
   defaultObject?: any,
 ): DXFParser {
+  return createParser(snippets, defaultObject, { toRecordEnd: true })
+}
+
+export function createParser(
+  snippets: DXFParserSnippet[],
+  defaultObject?: any,
+  options: CreateParserOptions = {},
+): DXFParser {
+  const { toRecordEnd = false } = options
   return (curr, scanner, target) => {
     const snippetMaps = createSnippetMaps(snippets, scanner.debug)
     let isReadOnce = false
@@ -65,6 +96,19 @@ export function createParser(
       const snippet = snippetsForCode?.[snippetsForCode.length - 1]
 
       if (!snippetMap || !snippet) {
+        if (toRecordEnd && curr.code !== 0) {
+          if (curr.code === 101) {
+            // "101 Embedded Object": the rest of the record is another
+            // object's data (e.g. the MTEXT of a multiline ATTRIB/ATTDEF).
+            // Its groups must not be read as this record's fields, so skip
+            // to the end of the record (same as skipEmbeddedObject).
+            while (curr.code !== 0) curr = scanner.next()
+            continue
+          }
+          // unknown (or already consumed) group inside the record: skip it
+          curr = scanner.next()
+          continue
+        }
         scanner.rewind()
         break
       }
@@ -77,6 +121,11 @@ export function createParser(
       const parsedValue = parser?.(curr, scanner, target)
 
       if (parsedValue === Abort) {
+        if (toRecordEnd && curr.code !== 0) {
+          // the snippet declined this group; skip it and keep reading
+          curr = scanner.next()
+          continue
+        }
         scanner.rewind()
         break
       }

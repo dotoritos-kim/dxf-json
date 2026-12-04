@@ -80,7 +80,8 @@ export class AcadProxyEntityParser {
           entity.objectDrawingFormat = curr.value as number
           break
         case 70:
-          entity.originalDataFormat = curr.value as AcadProxyEntity['originalDataFormat']
+          entity.originalDataFormat =
+            curr.value as AcadProxyEntity['originalDataFormat']
           break
         case 5:
           entity.handle = String(curr.value)
@@ -137,9 +138,12 @@ export class AcadProxyEntityParser {
         case 1001:
           ;(entity.xdata ??= []).push(parseXData(curr, scanner))
           break
-        default:
+        case 0:
           scanner.rewind()
           return entity
+        default:
+          // unknown group: skip it and keep reading to the end of the record
+          break
       }
       curr = scanner.next()
     }

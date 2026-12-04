@@ -1,5 +1,5 @@
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
 } from '../../shared/parserGenerator.ts'
@@ -34,4 +34,4 @@ const DimStyleTableParserSnippets: DXFParserSnippet[] = [
   ...CommonTableEntryParserSnippets.filter((snippet) => snippet.code !== 5),
 ]
 
-export const parseDimStyle = createParser(DimStyleTableParserSnippets)
+export const parseDimStyle = createRecordParser(DimStyleTableParserSnippets)

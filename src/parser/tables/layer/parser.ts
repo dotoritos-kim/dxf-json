@@ -1,5 +1,5 @@
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   ToBoolean,
@@ -55,4 +55,4 @@ const LayerTableParserSnippets: DXFParserSnippet[] = [
   ...CommonTableEntryParserSnippets,
 ]
 
-export const parseLayerTable = createParser(LayerTableParserSnippets)
+export const parseLayerTable = createRecordParser(LayerTableParserSnippets)

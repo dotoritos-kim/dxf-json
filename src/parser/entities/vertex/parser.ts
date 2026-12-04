@@ -1,7 +1,7 @@
 import { generateIntegers } from '../../../utlis.ts'
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
 } from '../../shared/parserGenerator.ts'
@@ -80,7 +80,10 @@ const VertextParserSnippets: DXFParserSnippet[] = [
 
 export class VertexParser {
   static ForEntityName = 'VERTEX'
-  private parser = createParser(VertextParserSnippets, DefaultVertexEntity)
+  private parser = createRecordParser(
+    VertextParserSnippets,
+    DefaultVertexEntity,
+  )
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

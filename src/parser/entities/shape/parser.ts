@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -67,7 +67,10 @@ export const ShapeEntityParserSnippets: DXFParserSnippet[] = [
 
 export class ShapeEntityParser {
   static ForEntityName = 'SHAPE'
-  private parser = createParser(ShapeEntityParserSnippets, DefaultShapeEntity)
+  private parser = createRecordParser(
+    ShapeEntityParserSnippets,
+    DefaultShapeEntity,
+  )
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any
