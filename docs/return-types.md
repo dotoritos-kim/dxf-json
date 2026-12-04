@@ -545,6 +545,27 @@ Example (`trace/tc0.partial_dxf`):
 }
 ```
 
+### 3.7 OLE2FRAME
+
+- Exported type: `Ole2FrameEntity` (`src/parser/entities/ole2frame/types.ts`)
+- Discriminator: `type === 'OLE2FRAME'`
+- The OLE data is not interpreted; `binaryData` is the raw hex from the file.
+  A `310` group after `100 AcDbOle2Frame` goes to `binaryData`, not the
+  common `proxyEntity`.
+
+| Field | TS type | Code | Default | Meaning |
+| ----- | ------- | ---- | ------- | ------- |
+| `subclassMarker` | `'AcDbOle2Frame'` | 100 | — | Subclass marker |
+| `version` | `number?` | 70 | — | OLE version number |
+| `programName` | `string?` | 3 | — | Program name (e.g. `Paintbrush Picture`) |
+| `upperLeftCorner` | `Point3D?` | 10/20/30 | — | Upper-left corner (WCS) |
+| `lowerRightCorner` | `Point3D?` | 11/21/31 | — | Lower-right corner (WCS) |
+| `oleObjectType` | `number?` | 71 | — | 1 = Link, 2 = Embedded, 3 = Static |
+| `tileMode` | `number?` | 72 | — | 0 = model space, 1 = paper space |
+| `binaryDataLength` | `number?` | 90 | — | Length of binary data (bytes) |
+| `binaryData` | `string?` | 310 | — | All 310 chunks concatenated into one hex string |
+| `endMarker` | `string?` | 1 | — | End-of-data marker, the string `OLE` |
+
 ## 4. Behaviour notes
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows

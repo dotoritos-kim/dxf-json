@@ -50,6 +50,7 @@ import { HatchEntityParser } from './hatch/parser.ts'
 import { VertexParser } from './vertex/parser.ts'
 import { ViewportParser } from './viewport/parser.ts'
 import { WipeoutEntityParser } from './wipeout/parser.ts'
+import { Ole2FrameEntityParser } from './ole2frame/parser.ts'
 import { XLineEntityParser } from './xline/parser.ts'
 import { CommonDxfEntity } from './shared.ts'
 
@@ -101,6 +102,7 @@ const Parsers = Object.fromEntries(
     VertexParser,
     ViewportParser,
     WipeoutEntityParser,
+    Ole2FrameEntityParser,
     XLineEntityParser,
   ].map((parser) => [parser.ForEntityName, new parser()]),
 )
