@@ -70,6 +70,7 @@ groups are recognised for all entity types.
 | `layoutTabName` | `string?` | 410 | — | Layout tab name. |
 | `lineType` | `string?` | 6 | — | Linetype name (absent = BYLAYER). |
 | `materialObjectHardId` | `string?` | 347 | — | Hard pointer to a MATERIAL object. |
+| `visualStyleHardId` | `string?` | 348 | — | Hard pointer to a VISUALSTYLE object, written in the AcDbEntity subclass by newer files (e.g. AC1032). On VIEWPORT, a 348 inside AcDbViewport still goes to `visualStyleId`. |
 | `colorIndex` | `ColorIndex?` | 62 | — | ACI color (0 = BYBLOCK, 256 = BYLAYER). |
 | `lineweight` | `number?` | 370 | — | Lineweight enum value. |
 | `lineTypeScale` | `number?` | 48 | — | Linetype scale (DXF default 1, not filled in). |

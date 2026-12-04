@@ -57,11 +57,6 @@ const ViewportParserSnippets: DXFParserSnippet[] = [
     parser: ToBoolean,
   },
   {
-    code: 348,
-    name: 'visualStyleId',
-    parser: Identity,
-  },
-  {
     code: 333,
     name: 'shadePlotId',
     parser: Identity,
@@ -249,6 +244,21 @@ const ViewportParserSnippets: DXFParserSnippet[] = [
     pushContext: true,
   },
   ...CommonEntitySnippets,
+  {
+    // 348 appears in both AcDbEntity (visualStyleHardId) and AcDbViewport
+    // (visualStyleId). `subclassMarker` is only set once `100 AcDbViewport`
+    // has been read, so it tells which subclass this group belongs to.
+    // First value wins, as for any other non-multiple group.
+    code: 348,
+    isMultiple: true,
+    parser(curr, _, entity) {
+      if (entity.subclassMarker === undefined) {
+        entity.visualStyleHardId ??= curr.value
+      } else {
+        entity.visualStyleId ??= curr.value
+      }
+    },
+  },
 ]
 
 export class ViewportParser {
