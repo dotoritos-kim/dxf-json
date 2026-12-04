@@ -31,8 +31,18 @@ export interface CommonDxfEntity {
    * This field keeps the raw value for backward compatibility, so
    * `isVisible === true` actually means the entity is **hidden**,
    * and the field is absent when code 60 is not written (visible).
+   *
+   * @deprecated The name is misleading. Use {@link CommonDxfEntity.isInvisible}
+   * instead. This field will be removed in v1.0.
    */
   isVisible?: boolean
+  /**
+   * Entity invisibility, DXF group code 60 (0 = visible, 1 = invisible).
+   *
+   * `true` means the entity is hidden. Absent when code 60 is not written,
+   * which means the entity is visible.
+   */
+  isInvisible?: boolean
   /**
    * Number of bytes in the proxy entity graphics represented in the sub-sequent `310` groups,
    * which are binary chunk records.
@@ -137,7 +147,11 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
   {
     code: 60,
     name: 'isVisible',
-    parser: ToBoolean,
+    parser: (curr, _, entity) => {
+      const invisible = ToBoolean(curr)
+      entity.isInvisible = invisible
+      return invisible
+    },
   },
   {
     code: 48,

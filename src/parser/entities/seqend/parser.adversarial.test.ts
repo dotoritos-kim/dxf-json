@@ -81,7 +81,7 @@ describe('SEQEND 정상 (N)', () => {
     expect(e).toEqual({
       type: 'SEQEND', handle: '1', ownerBlockRecordSoftId: '2', isInPaperSpace: true,
       layoutTabName: 'Layout1', layer: 'A', lineType: 'DASHED', materialObjectHardId: 'MAT',
-      colorIndex: 256, lineweight: -1, lineTypeScale: 2.5, isVisible: true, proxyByte: 0,
+      colorIndex: 256, lineweight: -1, lineTypeScale: 2.5, isVisible: true, isInvisible: true, proxyByte: 0,
       color: 255, colorName: 'Book$Red', transparency: 33554431, plotStyleType: 1,
       plotStyleHardId: 'PS', shadowMode: 3,
     })
