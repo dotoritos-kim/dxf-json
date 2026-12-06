@@ -39,6 +39,30 @@ export interface DXFParserSnippet {
   // https://github.com/connect-for-you/cadview-front/issues/41
   // 이 스니펫을 기점으로 맥락을 바꿈
   pushContext?: boolean
+
+  /**
+   * Accept only groups whose value passes this test. Among the snippets for
+   * one code, a snippet whose `match` passes is used first; otherwise the
+   * last snippet without `match` is used. A snippet whose `match` fails is
+   * never used for that group.
+   *
+   * Used for the `100 AcDbEntity` marker: when a writer omits it, the next
+   * subclass marker (e.g. `100 AcDbViewport`) must reach the snippet that
+   * switches context instead of being eaten as `AcDbEntity`.
+   */
+  match?: (value: ScannerGroup['value']) => boolean
+}
+
+/** Index of the snippet to use for `curr` in `bin`, or -1. See `match`. */
+function pickSnippet(bin: DXFParserSnippet[] | undefined, curr: ScannerGroup) {
+  if (!bin) return -1
+  for (let i = bin.length - 1; i >= 0; i--) {
+    if (bin[i].match?.(curr.value)) return i
+  }
+  for (let i = bin.length - 1; i >= 0; i--) {
+    if (!bin[i].match) return i
+  }
+  return -1
 }
 
 // 만약 파서가 어떤 유의미한 snippet도 찾지 못한 경우 전진하지 말고 false 반환
@@ -93,7 +117,9 @@ export function createParser(
     while (!isMatched(curr, 0, 'EOF')) {
       const snippetMap = findSnippetMap(snippetMaps, curr.code, contextIndex)
       const snippetsForCode = snippetMap?.[curr.code]
-      const snippet = snippetsForCode?.[snippetsForCode.length - 1]
+      const snippetIndex = pickSnippet(snippetsForCode, curr)
+      const snippet =
+        snippetIndex >= 0 ? snippetsForCode![snippetIndex] : undefined
 
       if (!snippetMap || !snippet) {
         if (toRecordEnd && curr.code !== 0) {
@@ -114,7 +140,7 @@ export function createParser(
       }
 
       if (!snippet.isMultiple) {
-        snippetMap[curr.code].pop()
+        snippetMap[curr.code].splice(snippetIndex, 1)
       }
 
       const { name, parser, isMultiple, isReducible } = snippet
@@ -228,7 +254,10 @@ function skipGroup(
   while (
     next.code !== 0 &&
     next.code !== 1001 &&
-    !(next.code === 100 && findSnippetMap(snippetMaps, 100, contextIndex))
+    !(
+      next.code === 100 &&
+      pickSnippet(findSnippetMap(snippetMaps, 100, contextIndex)?.[100], next) >= 0
+    )
   ) {
     next = scanner.next()
   }

@@ -183,15 +183,15 @@ describe('SHAPE / D 기본값·누락', () => {
     expect(typeof list[0].handle).toBe('number') // ensureHandle 가 채움
   })
 
-  test('D-05 AcDbEntity 마커 없이 AcDbShape만 (현재 동작 문서화)', () => {
+  test('D-05 AcDbEntity 마커 없이 AcDbShape만', () => {
     const { entity } = parseShape([
       [5, '1'],
       [8, '0'],
       [100, 'AcDbShape'],
       ...body(),
     ])
-    // 100 은 공통 스니펫(이름 없음)이 먼저 소비 → subclassMarker 미설정
-    expect(entity.subclassMarker).toBeUndefined()
+    // 공통 100 스니펫은 AcDbEntity 만 받으므로 AcDbShape 는 subclassMarker 로 들어간다
+    expect(entity.subclassMarker).toBe('AcDbShape')
     expect(entity.shapeName).toBe('BOX')
   })
 })

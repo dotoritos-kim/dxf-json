@@ -205,7 +205,10 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
     parser: ToBoolean,
   },
   {
-    code: 100, // AcDbEntity를 소모시키기 위함
+    // consumes `100 AcDbEntity` only; any other subclass marker goes to the
+    // entity's own 100 snippet even when `AcDbEntity` is not written
+    code: 100,
+    match: (value) => value === 'AcDbEntity',
   },
   {
     code: 330,

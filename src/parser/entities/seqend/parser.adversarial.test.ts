@@ -214,9 +214,9 @@ describe('SEQEND 순서 뒤섞임/중복 (O)', () => {
     expect(e.handle).toBe('1')
   })
 
-  test('O-04 100 마커 3회 → 크래시 없이 앞 두 개만 소비', () => {
+  test('O-04 100 마커 3회 → 크래시 없이 첫 마커가 subclassMarker (AcDbEntity 가 아닌 마커는 공통 스니펫이 받지 않음)', () => {
     const list = ents(['0', 'SEQEND', '5', '1', '100', 'A', '100', 'B', '100', 'C', ...LINE('99')])
-    expect(list[0].subclassMarker).toBe('B')
+    expect(list[0].subclassMarker).toBe('A')
     expect(types(list)).toEqual(['SEQEND', 'LINE'])
   })
 
