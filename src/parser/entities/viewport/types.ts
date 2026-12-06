@@ -75,6 +75,12 @@ export interface ViewportEntity extends CommonDxfEntity {
   /** Parsed by group code `331` */
   frozenLayerIds?: string[]
   /**
+   * Group code 341 (repeated): frozen layer handles written with 341 instead
+   * of the reference code 331 (seen from ODA TD_AUDIT, AC1015). Kept raw and
+   * separate from `frozenLayerIds`.
+   */
+  frozenLayerHardIds?: string[]
+  /**
    * Viewport status bit-coded flags
    *
    * Parsed by group code `90`

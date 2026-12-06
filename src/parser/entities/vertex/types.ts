@@ -26,6 +26,10 @@ export interface VertexEntity extends CommonDxfEntity, Point3D {
    * @default 0
    */
   endWidth: number
+  /** `true` when group 40 was written. Absent when `startWidth` is the default 0. */
+  hasStartWidth?: boolean
+  /** `true` when group 41 was written. Absent when `endWidth` is the default 0. */
+  hasEndWidth?: boolean
   /**
    * The `bulge` is the tangent of one fourth the included angle for an arc segment,
    * made negative if the arc goes clockwise from the start point to the endpoint.

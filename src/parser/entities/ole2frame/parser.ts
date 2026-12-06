@@ -32,6 +32,13 @@ const Ole2FrameEntityParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   {
+    // 73: OLE object quality (0 = monochrome, 1 = low graphics,
+    // 2 = high graphics). Written by AutoCAD, not in the DXF reference table.
+    code: 73,
+    name: 'oleQuality',
+    parser: Identity,
+  },
+  {
     code: 71,
     name: 'oleObjectType',
     parser: Identity,

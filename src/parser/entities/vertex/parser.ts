@@ -43,14 +43,23 @@ const VertextParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   {
+    // `endWidth` defaults to 0; `hasEndWidth` tells that 41 was written, so
+    // a written 0 can be told apart from "use the POLYLINE default width"
     code: 41,
     name: 'endWidth',
-    parser: Identity,
+    parser(curr, _, entity) {
+      entity.hasEndWidth = true
+      return curr.value
+    },
   },
   {
+    // see 41
     code: 40,
     name: 'startWidth',
-    parser: Identity,
+    parser(curr, _, entity) {
+      entity.hasStartWidth = true
+      return curr.value
+    },
   },
   {
     code: 30,

@@ -90,6 +90,13 @@ export interface CreateParserOptions {
    * (a repeated non-multiple code keeps its first value).
    */
   toRecordEnd?: boolean
+  /**
+   * With `toRecordEnd`: instead of skipping the groups no snippet takes,
+   * keep each of them as `{ code, value }` in `target[skippedGroupsField]`
+   * (file order). Used for objects without a dedicated parser so their data
+   * is not lost.
+   */
+  skippedGroupsField?: string
 }
 
 /**
@@ -99,8 +106,9 @@ export interface CreateParserOptions {
 export function createRecordParser(
   snippets: DXFParserSnippet[],
   defaultObject?: any,
+  options: Omit<CreateParserOptions, 'toRecordEnd'> = {},
 ): DXFParser {
-  return createParser(snippets, defaultObject, { toRecordEnd: true })
+  return createParser(snippets, defaultObject, { ...options, toRecordEnd: true })
 }
 
 export function createParser(
@@ -108,7 +116,7 @@ export function createParser(
   defaultObject?: any,
   options: CreateParserOptions = {},
 ): DXFParser {
-  const { toRecordEnd = false } = options
+  const { toRecordEnd = false, skippedGroupsField } = options
   return (curr, scanner, target) => {
     const snippetMaps = createSnippetMaps(snippets, scanner.debug)
     let isReadOnce = false
@@ -129,6 +137,15 @@ export function createParser(
             // Its groups must not be read as this record's fields, so skip
             // to the end of the record (same as skipEmbeddedObject).
             while (curr.code !== 0) curr = scanner.next()
+            continue
+          }
+          if (skippedGroupsField) {
+            // keep the raw group instead of dropping it
+            ;(target[skippedGroupsField] ??= []).push({
+              code: curr.code,
+              value: curr.value,
+            })
+            curr = scanner.next()
             continue
           }
           // unknown (or already consumed) group inside the record: skip it

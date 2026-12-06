@@ -178,7 +178,7 @@ describe('OBJECTS without a dedicated parser before', () => {
     })
   })
 
-  it('unknown object types keep common fields only', () => {
+  it('unknown object types keep common fields and other groups raw', () => {
     const byName = parseObjects([
       [0, 'VISUALSTYLE'],
       [5, '60'],
@@ -202,6 +202,11 @@ describe('OBJECTS without a dedicated parser before', () => {
       handle: '60',
       ownerObjectId: '62',
       extensions: { ACAD_XDICTIONARY: [{ code: 360, value: '61' }] },
+      groups: [
+        { code: 100, value: 'AcDbVisualStyle' },
+        { code: 2, value: '2dWireframe' },
+        { code: 70, value: 4 },
+      ],
     })
     expect(byName.ACDBPLACEHOLDER[0]).toEqual({
       name: 'ACDBPLACEHOLDER',

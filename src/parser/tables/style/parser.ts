@@ -4,16 +4,9 @@ import {
   Identity,
 } from '../../shared/parserGenerator.ts'
 import { CommonTableEntryParserSnippets } from '../shared.ts'
+import { parseXData } from '../../shared/xdata/parser.ts'
 
 const StyleTableParserSnippets: DXFParserSnippet[] = [
-  {
-    code: 1000,
-    name: 'extendedFont',
-    parser: Identity,
-  },
-  {
-    code: 1001, // ACAD signature, skip
-  },
   {
     code: 4,
     name: 'bigFont',
@@ -65,6 +58,22 @@ const StyleTableParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   ...CommonTableEntryParserSnippets,
+  {
+    // xdata, kept in `xdata` like every table entry. `extendedFont` (the
+    // first 1000 string, e.g. `ACAD` / `Arial`) is filled from it as before.
+    // Listed last so it is used instead of the common xdata snippet.
+    code: 1001,
+    name: 'xdata',
+    isMultiple: true,
+    parser(curr, scanner, entity) {
+      const xdata = parseXData(curr, scanner)
+      if (entity.extendedFont === undefined) {
+        const font = xdata.value.find((v) => typeof v === 'string')
+        if (font !== undefined) entity.extendedFont = font
+      }
+      return xdata
+    },
+  },
 ]
 
 export const parseStyleTable = createRecordParser(StyleTableParserSnippets)

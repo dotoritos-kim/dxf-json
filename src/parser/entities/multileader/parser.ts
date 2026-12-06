@@ -533,6 +533,28 @@ function parseLeaderLine(curr: ScannerGroup, scanner: DxfArrayScanner): any {
       case 91:
         leaderLine.leaderLineIndex = group.value
         break
+      // per-line overrides; names follow the entity-level fields
+      case 170:
+        leaderLine.leaderLineType ??= group.value
+        break
+      case 92:
+        leaderLine.leaderLineColor ??= group.value
+        break
+      case 340:
+        leaderLine.leaderLineTypeId ??= group.value
+        break
+      case 171:
+        leaderLine.leaderLineWeight ??= group.value
+        break
+      case 40:
+        leaderLine.arrowheadSize ??= group.value
+        break
+      case 341:
+        leaderLine.arrowheadId ??= group.value
+        break
+      case 93:
+        leaderLine.propertyOverrideFlag ??= group.value
+        break
       default:
         break
     }
