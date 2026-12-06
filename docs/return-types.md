@@ -582,6 +582,31 @@ edges to draw. The older `shape` member of `FaceEntity` is never filled.
 | `boundary` | `Point2D[]` | 14/24 (repeated) | — | Clip boundary vertices (OCS), in file order |
 | `clipMode` | `boolean` (optional, new) | 290 | — | Clip mode: `false` (0) = outside, `true` (1) = inside. 290 is a boolean group, so the scanner yields a boolean, same as IMAGE `clipMode` |
 
+### 3.7 VPORT (table entry)
+
+`VPortTableEntry` (`src/parser/tables/vport/types.ts`). Fields added on top of
+the existing ones; all are raw group values with no interpretation.
+
+| Field | Group | Notes |
+| ----- | ----- | ----- |
+| `viewportStatus` | 68 | R12-era files only. |
+| `viewportId` | 69 | R12-era files only. |
+| `fastZoom` | 73 | Raw. |
+| `snapOn` | 75 | Raw (0/1). |
+| `gridOn` | 76 | Raw (0/1). |
+| `snapStyle` | 77 | Raw. |
+| `snapIsoPair` | 78 | Raw. |
+| `ucsPerViewport` | 65 | 1 when the UCS is saved with the viewport. |
+| `gridFlags` | 60 | Grid display bit flags, raw. |
+| `namedUcsSoftId` | 345 | Named UCSTABLEREC handle. |
+| `baseUcsSoftId` | 346 | Base UCSTABLEREC handle. |
+| `sunHardId` | 361 | SUN object handle. |
+| `ambientColorIndex` | 63 | ACI. |
+| `ambientTrueColor` | 421 | 24-bit color. |
+| `ambientColorName` | 431 | Color name. |
+
+`ambientColor` is unchanged: it still holds the last of 63/421/431 in the record.
+
 ## 4. Behaviour notes
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows
