@@ -560,6 +560,28 @@ Example (`trace/tc0.partial_dxf`):
 `invisibleEdges` is the integer as written; the parser does not decide which
 edges to draw. The older `shape` member of `FaceEntity` is never filled.
 
+### 3.7 WIPEOUT
+
+- Exported type: `WipeoutEntity` (`src/parser/entities/wipeout/types.ts`)
+- Discriminator: `type === 'WIPEOUT'`
+- Same group codes as IMAGE (subclass `AcDbRasterImage`), but existing WIPEOUT field names differ from IMAGE. Only `clipMode` is new and uses the IMAGE name.
+
+| Field | TS type | Code | Default | Meaning |
+| ----- | ------- | ---- | ------- | ------- |
+| `classVersion` | `number` | 90 | — | Class version |
+| `position` | `Point3D` | 10/20/30 | — | Insertion point (WCS) |
+| `uDirection` / `vDirection` | `Point3D` | 11 / 12 | — | U / V vector of a single pixel |
+| `imageSize` | `Point2D` | 13 | — | Image size in pixels |
+| `imageDefHardId` | `string` | 340 | — | Hard reference to imagedef |
+| `displayFlag` | `number` | 70 | — | Image display properties |
+| `isClipping` | `boolean` | 280 | — | Clipping state |
+| `brightness` / `contrast` / `fade` | `number` | 281 / 282 / 283 | `50` / — / `0` | Display values (note: the default object sets `constrast: 50`, a legacy spelling kept for compatibility) |
+| `imageDefReactorHardId` | `string` | 360 | — | Hard reference to imagedef_reactor |
+| `boundaryType` | `number` | 71 | — | 1 = rectangular, 2 = polygonal |
+| `numberOfVertices` | `number` | 91 | — | Number of clip boundary vertices |
+| `boundary` | `Point2D[]` | 14/24 (repeated) | — | Clip boundary vertices (OCS), in file order |
+| `clipMode` | `boolean` (optional, new) | 290 | — | Clip mode: `false` (0) = outside, `true` (1) = inside. 290 is a boolean group, so the scanner yields a boolean, same as IMAGE `clipMode` |
+
 ## 4. Behaviour notes
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows

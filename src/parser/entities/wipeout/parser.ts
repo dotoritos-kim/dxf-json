@@ -17,6 +17,11 @@ const DefaultWipeoutEntity = {
 
 const WipeoutEntityParserSnippets: DXFParserSnippet[] = [
   {
+    code: 290,
+    name: 'clipMode',
+    parser: Identity,
+  },
+  {
     code: 14,
     name: 'boundary',
     isMultiple: true,
