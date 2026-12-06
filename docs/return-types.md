@@ -51,7 +51,7 @@ interface ParsedDxf {
 | `tables`         | `TABLES`              | Only the tables listed above are parsed. Each `DxfTable` holds its entries (keyed by entry name). |
 | `blocks`         | `BLOCKS`              | Keyed by block name. Each `DxfBlock` carries its own `entities` array, parsed with the same entity parsers as the `ENTITIES` section. |
 | `entities`       | `ENTITIES`            | Model/paper space entities in file order. Narrow by `type` (see below). |
-| `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`). Other object types are skipped. |
+| `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`, `ACDBDICTIONARYWDFLT`, `XRECORD`, `SCALE`, `DICTIONARYVAR`, `WIPEOUTVARIABLES`, `RASTERVARIABLES`, `SORTENTSTABLE`). Any other object type (e.g. `VISUALSTYLE`, `MATERIAL`, `TABLESTYLE`, `CELLSTYLEMAP`, `ACDBPLACEHOLDER`) is kept with the common object fields only (`name`, `handle`, `ownerObjectId`, `extensions`); see 3.7. |
 | `objects.byTree` | —                     | Declared in the type but currently always `undefined`. |
 | `thumbnailImage` | `THUMBNAILIMAGE`      | Present only when the section exists (usually BMP data). |
 
@@ -667,6 +667,42 @@ the parser does not copy it into `transparency`.
 | `binaryDataLength` | `number?` | 90 | — | Length of binary data (bytes) |
 | `binaryData` | `string?` | 310 | — | All 310 chunks concatenated into one hex string |
 | `endMarker` | `string?` | 1 | — | End-of-data marker, the string `OLE` |
+
+### 3.7 Other OBJECTS
+
+Location: `parsed.objects.byName.<NAME>` (array). All carry the common object
+fields. Values are stored as read; nothing is interpreted.
+
+| Object | Field | Type | Code | Notes |
+| --- | --- | --- | --- | --- |
+| `XRECORD` | `subclassMarker` | `'AcDbXrecord'` | 100 | |
+| `XRECORD` | `cloneFlag` | `number?` | 280 | Duplicate record cloning flag (optional in the file) |
+| `XRECORD` | `data` | `ScannerGroup[]` | 1-369 (except 5, 105) | All data groups in file order as `{ code, value }` |
+| `ACDBDICTIONARYWDFLT` | (all `DICTIONARY` fields) | | | `subclassMarker` stays `'AcDbDictionary'` (first 100) |
+| `ACDBDICTIONARYWDFLT` | `defaultObjectHardId` | `string?` | 340 | Default object |
+| `SCALE` | `subclassMarker` | `'AcDbScale'` | 100 | |
+| `SCALE` | `flag` | `number?` | 70 | |
+| `SCALE` | `scaleName` | `string?` | 300 | e.g. `1:100` |
+| `SCALE` | `paperUnits` | `number?` | 140 | |
+| `SCALE` | `drawingUnits` | `number?` | 141 | |
+| `SCALE` | `isUnitScale` | `boolean?` | 290 | |
+| `DICTIONARYVAR` | `subclassMarker` | `'DictionaryVariables'` | 100 | |
+| `DICTIONARYVAR` | `schemaNumber` | `number?` | 280 | |
+| `DICTIONARYVAR` | `value` | `string?` | 1 | The variable name is the owning dictionary's entry name |
+| `WIPEOUTVARIABLES` | `subclassMarker` | `'AcDbWipeoutVariables'` | 100 | |
+| `WIPEOUTVARIABLES` | `displayImageFrame` | `number?` | 70 | Raw frame flag |
+| `RASTERVARIABLES` | `subclassMarker` | `'AcDbRasterVariables'` | 100 | |
+| `RASTERVARIABLES` | `classVersion` | `number?` | 90 | |
+| `RASTERVARIABLES` | `displayImageFrame` | `number?` | 70 | |
+| `RASTERVARIABLES` | `imageDisplayQuality` | `number?` | 71 | |
+| `RASTERVARIABLES` | `units` | `number?` | 72 | |
+| `SORTENTSTABLE` | `subclassMarker` | `'AcDbSortentsTable'` | 100 | |
+| `SORTENTSTABLE` | `blockRecordSoftId` | `string?` | 330 (after 100) | Owning block record |
+| `SORTENTSTABLE` | `entries` | `{ entityId: string; sortHandle?: string }[]?` | 331 / 5 | Pairs in file order; the repeated `5` is the sort handle, not the object handle |
+
+Object types without a dedicated parser keep only `name`, `handle` (5),
+`ownerObjectId` (first 330) and `extensions` (102 groups); their other groups
+are skipped.
 
 ## 4. Behaviour notes
 
