@@ -10,6 +10,7 @@ import type { LTypeTableEntry } from './tables/ltype/types.ts'
 import type { StyleTableEntry } from './tables/style/types.ts'
 import type { VPortTableEntry } from './tables/vport/types.ts'
 import type { DxfTable } from './tables/types.ts'
+import type { AcdsData } from './acdsData/types.ts'
 
 export interface ParsedDxf {
   header: DxfHeader
@@ -32,4 +33,6 @@ export interface ParsedDxf {
     size: number
     data: string | Buffer
   }
+  /** ACDSDATA section (R2013+), raw. Present only when the file has one. */
+  acdsData?: AcdsData
 }

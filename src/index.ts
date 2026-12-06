@@ -10,6 +10,9 @@ export * from './consts/obscuredLineTypes.ts'
 export * from './consts/viewport.ts'
 export * from './consts/plotStyleType.ts'
 
+export * from './parser/acdsData/types.ts'
+export * from './parser/acdsData/parser.ts'
+
 export * from './parser/classes/types.ts'
 export * from './parser/classes/consts.ts'
 export * from './parser/classes/parser.ts'
