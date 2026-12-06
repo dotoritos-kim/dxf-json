@@ -2,7 +2,7 @@ import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import { generateIntegers } from '../../../utlis.ts'
 import { skipEmbeddedObject } from '../../ParseHelpers.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -169,7 +169,10 @@ export const MTextEntityParserSnippets: DXFParserSnippet[] = [
 
 export class MTextEntityParser {
   static ForEntityName = 'MTEXT'
-  private parser = createParser(MTextEntityParserSnippets, DefaultMTextEntity)
+  private parser = createRecordParser(
+    MTextEntityParserSnippets,
+    DefaultMTextEntity,
+  )
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

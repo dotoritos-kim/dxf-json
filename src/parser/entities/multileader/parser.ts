@@ -2,7 +2,7 @@ import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import { ensurePoint3D } from '../../../utlis.ts'
 import type { DXFParserSnippet } from '../../shared/parserGenerator.ts'
 import {
-  createParser,
+  createRecordParser,
   Identity,
   PointParser,
   ToBoolean,
@@ -572,7 +572,7 @@ function ensureLastBlockAttribute(entity: any) {
 
 export class MultiLeaderEntityParser {
   static ForEntityName = 'MULTILEADER'
-  private parser = createParser(
+  private parser = createRecordParser(
     MultiLeaderEntityParserSnippets,
     DefaultMultiLeaderEntity,
   )

@@ -51,4 +51,34 @@ export interface VPortTableEntry extends CommonDxfTableEntry {
   brightness: number
   contrast: number
   ambientColor?: number
+  /** Group 63: ambient color as ACI index. */
+  ambientColorIndex?: number
+  /** Group 421: ambient color as 24-bit true color. */
+  ambientTrueColor?: number
+  /** Group 431: ambient color name. */
+  ambientColorName?: string
+  /** Group 68: viewport status (R12-era files). */
+  viewportStatus?: number
+  /** Group 69: viewport ID (R12-era files). */
+  viewportId?: number
+  /** Group 73: fast zoom setting (raw). */
+  fastZoom?: number
+  /** Group 75: snap on/off (raw). */
+  snapOn?: number
+  /** Group 76: grid on/off (raw). */
+  gridOn?: number
+  /** Group 77: snap style (raw). */
+  snapStyle?: number
+  /** Group 78: snap isopair (raw). */
+  snapIsoPair?: number
+  /** Group 65: 1 if UCS is saved with the viewport (UCSVP). */
+  ucsPerViewport?: number
+  /** Group 60: grid display flag bits (raw). */
+  gridFlags?: number
+  /** Group 345: handle of named UCSTABLEREC when UCS is named. */
+  namedUcsSoftId?: string
+  /** Group 346: handle of base UCSTABLEREC for orthographic UCS. */
+  baseUcsSoftId?: string
+  /** Group 361: hard-owned handle of the SUN object. */
+  sunHardId?: string
 }

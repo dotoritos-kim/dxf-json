@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -16,6 +16,11 @@ const DefaultWipeoutEntity = {
 }
 
 const WipeoutEntityParserSnippets: DXFParserSnippet[] = [
+  {
+    code: 290,
+    name: 'clipMode',
+    parser: Identity,
+  },
   {
     code: 14,
     name: 'boundary',
@@ -102,7 +107,7 @@ const WipeoutEntityParserSnippets: DXFParserSnippet[] = [
 
 export class WipeoutEntityParser {
   static ForEntityName = 'WIPEOUT'
-  private parser = createParser(
+  private parser = createRecordParser(
     WipeoutEntityParserSnippets,
     DefaultWipeoutEntity,
   )

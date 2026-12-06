@@ -7,6 +7,7 @@ import {
   Identity,
   PointParser,
   createParser,
+  createRecordParser,
 } from '../../shared/parserGenerator.ts'
 import { CommonEntitySnippets } from '../shared.ts'
 import type { DimensionEntity } from './types.ts'
@@ -56,6 +57,18 @@ export const CommonDimensionSnippets: DXFParserSnippet[] = [
     code: 70,
     name: 'dimensionType',
     parser: Identity,
+  },
+  {
+    // "Insertion point for clones of a dimension—Baseline and Continue".
+    // R12 (and some writers) put it in the common AcDbDimension group, newer
+    // files put it in AcDbAlignedDimension. Both are the same property; a value
+    // already read from the subclass group is never replaced by this one.
+    code: 12,
+    name: 'insertionPoint',
+    parser(curr, scanner, entity) {
+      const point = PointParser(curr, scanner)
+      return entity.insertionPoint ?? point
+    },
   },
   {
     code: 11,
@@ -223,7 +236,7 @@ export class DimensionParser {
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): DimensionEntity {
     const entity = {} as DimensionEntity
-    const parser = createParser(DimensionSnippets)
+    const parser = createRecordParser(DimensionSnippets)
     parser(curr, scanner, entity)
     return entity
   }

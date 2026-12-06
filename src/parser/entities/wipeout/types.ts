@@ -35,4 +35,9 @@ export interface WipeoutEntity extends CommonDxfEntity {
   /** Number of clip boundary vertices that follow */
   numberOfVertices: number
   boundary: Point2D[]
+  /**
+   * Clip mode (group 290, boolean group): false = outside, true = inside.
+   * Same runtime value as IMAGE.clipMode.
+   */
+  clipMode?: boolean
 }

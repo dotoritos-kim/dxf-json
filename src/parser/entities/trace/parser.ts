@@ -2,7 +2,7 @@ import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import { generateIntegers } from '../../../utlis.ts'
 import { CommonEntitySnippets } from '../shared.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -42,7 +42,10 @@ const TraceEntityParserSnippets: DXFParserSnippet[] = [
 
 export class TraceEntityParser {
   static ForEntityName = 'TRACE'
-  private parser = createParser(TraceEntityParserSnippets, DefaultTraceEntity)
+  private parser = createRecordParser(
+    TraceEntityParserSnippets,
+    DefaultTraceEntity,
+  )
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

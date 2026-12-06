@@ -66,6 +66,7 @@ describe('SurfaceEntity Parser', () => {
       layer: '0',
       version: 1,
       data: 'ACISDATA',
+      dataLines: ['ACISDATA'],
       subclassMarker: 'AcDbSurface',
       uIsolineCount: 2,
       vIsolineCount: 3,

@@ -213,12 +213,11 @@ describe('TRACE 순서 뒤섞임·중복 (O)', () => {
     expect(entity.points).toHaveLength(5)
     expect(entity.points[4]).toEqual({ x: 99, y: 99 })
   })
-  test('O-04 중복 39 → 두번째 39 에서 엔티티 종료, 이후 코드 유실(현재 동작)', () => {
-    // 단일 스니펫은 한 번 소비되면 pop 되므로 두번째 39 는 미지 코드 취급
-    const { entity, scanner } = parseBody([[39, 1], [39, 2], [8, 'AFTER']])
+  test('O-04 중복 39 → 첫 값 유지, 이후 코드는 계속 파싱', () => {
+    // 단일 스니펫은 한 번 소비되면 pop 되므로 두번째 39 는 건너뛴다
+    const { entity } = parseBody([[39, 1], [39, 2], [8, 'AFTER']])
     expect(entity.thickness).toBe(1)
-    expect(entity.layer).toBeUndefined()
-    expect(scanner.next()).toMatchObject({ code: 39, value: 2 })
+    expect(entity.layer).toBe('AFTER')
   })
   test('O-05 공통 코드(8)가 꼭짓점 뒤에 와도 수용', () => {
     const { entity } = parseBody([...CORNERS, [8, 'LATE']])
@@ -249,14 +248,14 @@ describe('TRACE 구조 적대적 (S)', () => {
     expect(dxf.entities.map((e) => e.type)).toEqual(['TRACE', 'TRACE'])
     expect((dxf.entities[1] as TraceEntity).points).toHaveLength(4)
   })
-  test('S-05 알 수 없는 그룹코드 → 이후 코드 무시, 다음 엔티티는 보존(현재 동작)', () => {
+  test('S-05 알 수 없는 그룹코드 → 건너뛰고 이후 코드 파싱, 다음 엔티티 보존', () => {
     const dxf = parseFull([
       [0, 'TRACE'], [5, 'A1'], [8, 'L'], [10, 1], [20, 1], [1234, 'junk'],
       [39, 7], ...LINE,
     ])
     const t = dxf.entities[0] as TraceEntity
     expect(t.points).toHaveLength(1)
-    expect(t.thickness).toBe(0) // 미지 코드 뒤 39 는 유실
+    expect(t.thickness).toBe(7) // 미지 코드 뒤 39 도 파싱
     expect(dxf.entities.map((e) => e.type)).toEqual(['TRACE', 'LINE'])
   })
   test('S-06 잘못된 타입 값(62 에 문자열)', () => {

@@ -3,12 +3,18 @@ import {
   DXFParserSnippet,
   Identity,
   PointParser,
-  createParser,
+  createRecordParser,
 } from '../../shared/parserGenerator.ts'
 import { CommonEntitySnippets } from '../shared.ts'
 import type { FaceEntity } from './types.ts'
 
 const FaceEntityParserSnippets: DXFParserSnippet[] = [
+  {
+    // Invisible edge flags (bit-coded, see FaceEdgeInvisibility). Raw value.
+    code: 70,
+    name: 'invisibleEdges',
+    parser: Identity,
+  },
   {
     code: 13,
     name: 'vertices.3',
@@ -40,7 +46,7 @@ const FaceEntityParserSnippets: DXFParserSnippet[] = [
 export class FaceEntityParser {
   static ForEntityName = '3DFACE'
 
-  private parser = createParser(FaceEntityParserSnippets)
+  private parser = createRecordParser(FaceEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): FaceEntity {
     const entity = {} as any

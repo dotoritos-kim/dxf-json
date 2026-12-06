@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -55,11 +55,6 @@ const ViewportParserSnippets: DXFParserSnippet[] = [
     code: 292,
     name: 'isDefaultLighting',
     parser: ToBoolean,
-  },
-  {
-    code: 348,
-    name: 'visualStyleId',
-    parser: Identity,
   },
   {
     code: 333,
@@ -249,6 +244,22 @@ const ViewportParserSnippets: DXFParserSnippet[] = [
     pushContext: true,
   },
   ...CommonEntitySnippets,
+  {
+    // 348 appears in both AcDbEntity (visualStyleHardId) and AcDbViewport
+    // (visualStyleId). AcDbViewport starts with its center point (10), so a
+    // 348 read before `viewportCenter` belongs to AcDbEntity. This does not
+    // depend on `100 AcDbEntity` being written.
+    // First value wins, as for any other non-multiple group.
+    code: 348,
+    isMultiple: true,
+    parser(curr, _, entity) {
+      if (entity.viewportCenter === undefined) {
+        entity.visualStyleHardId ??= curr.value
+      } else {
+        entity.visualStyleId ??= curr.value
+      }
+    },
+  },
 ]
 
 export class ViewportParser {
@@ -256,7 +267,7 @@ export class ViewportParser {
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): ViewportEntity {
     const entity = {} as ViewportEntity
-    const parser = createParser(ViewportParserSnippets)
+    const parser = createRecordParser(ViewportParserSnippets)
     parser(curr, scanner, entity)
     return entity
   }

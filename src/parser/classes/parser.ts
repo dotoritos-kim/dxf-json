@@ -1,6 +1,7 @@
 import {
   Abort,
   createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   ToBoolean,
@@ -44,7 +45,7 @@ export const DxfClassParserSnippets: DXFParserSnippet[] = [
   },
 ]
 
-export const parseDxfClass = createParser(DxfClassParserSnippets)
+export const parseDxfClass = createRecordParser(DxfClassParserSnippets)
 
 export const DxfClassesParserSnippets: DXFParserSnippet[] = [
   {

@@ -41,6 +41,7 @@ interface ParsedDxf {
     byTree?: CommonDXFObject
   }
   thumbnailImage?: { size: number; data: string | Buffer }
+  acdsData?: AcdsData
 }
 ```
 
@@ -51,9 +52,24 @@ interface ParsedDxf {
 | `tables`         | `TABLES`              | Only the tables listed above are parsed. Each `DxfTable` holds its entries (keyed by entry name). |
 | `blocks`         | `BLOCKS`              | Keyed by block name. Each `DxfBlock` carries its own `entities` array, parsed with the same entity parsers as the `ENTITIES` section. |
 | `entities`       | `ENTITIES`            | Model/paper space entities in file order. Narrow by `type` (see below). |
-| `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`). Other object types are skipped. |
+| `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`, `ACDBDICTIONARYWDFLT`, `XRECORD`, `SCALE`, `DICTIONARYVAR`, `WIPEOUTVARIABLES`, `RASTERVARIABLES`, `SORTENTSTABLE`). Any other object type (e.g. `VISUALSTYLE`, `MATERIAL`, `TABLESTYLE`, `CELLSTYLEMAP`, `ACDBPLACEHOLDER`) is kept with the common object fields only (`name`, `handle`, `ownerObjectId`, `extensions`); see 3.7. |
 | `objects.byTree` | —                     | Declared in the type but currently always `undefined`. |
 | `thumbnailImage` | `THUMBNAILIMAGE`      | Present only when the section exists (usually BMP data). |
+| `acdsData`       | `ACDSDATA`            | R2013+. Present only when the section exists (before this, the section was silently skipped). Raw, see below. |
+
+`AcdsData` (`src/parser/acdsData/types.ts`) keeps the section as read; nothing
+is decoded (the 310 data of `AcDb3DSolid_ASM_Data` records is SAB, the ACIS
+data of 3DSOLID/REGION/BODY/SURFACE in R2013+ files):
+
+| Field | Type | Notes |
+| ----- | ---- | ----- |
+| `groups` | `{ code, value }[]` | Groups before the first record (`70`, `71`, ...). |
+| `schemas[]` | `{ schemaIndex?, name?, groups }` | One per `0 ACDSSCHEMA`. `schemaIndex` = first `90`, `name` = first `1` (e.g. `AcDb3DSolid_ASM_Data`). |
+| `records[]` | `{ schemaIndex?, entityHandle?, groups }` | One per `0 ACDSRECORD`. `schemaIndex` = first `90`; `entityHandle` = the `320` after `2 AcDbDs::ID` (handle of the owning entity, e.g. a 3DSOLID). |
+
+`groups` lists every group of the record in file order (the leading `0` not
+included). A run of consecutive `310` groups becomes one group whose value is
+the joined hex string as written (binary DXF gives lower-case hex, ASCII DXF keeps the file's case).
 
 ## 2. Common entity fields
 
@@ -70,6 +86,7 @@ groups are recognised for all entity types.
 | `layoutTabName` | `string?` | 410 | — | Layout tab name. |
 | `lineType` | `string?` | 6 | — | Linetype name (absent = BYLAYER). |
 | `materialObjectHardId` | `string?` | 347 | — | Hard pointer to a MATERIAL object. |
+| `visualStyleHardId` | `string?` | 348 | — | Hard pointer to a VISUALSTYLE object, written in the AcDbEntity subclass by newer files (e.g. AC1032). On VIEWPORT, a 348 inside AcDbViewport still goes to `visualStyleId`. |
 | `colorIndex` | `ColorIndex?` | 62 | — | ACI color (0 = BYBLOCK, 256 = BYLAYER). |
 | `lineweight` | `number?` | 370 | — | Lineweight enum value. |
 | `lineTypeScale` | `number?` | 48 | — | Linetype scale (DXF default 1, not filled in). |
@@ -545,6 +562,164 @@ Example (`trace/tc0.partial_dxf`):
 }
 ```
 
+### 3.7 3DFACE
+
+- Exported type: `FaceEntity` (`src/parser/entities/face/types.ts`)
+- Discriminator: `type === '3DFACE'`
+
+| Field | TS type | Code | Default | Meaning |
+| ----- | ------- | ---- | ------- | ------- |
+| `subclassMarker` | `'AcDbFace'` | 100 | — | Subclass marker |
+| `vertices` | `Point3D[]` | 10-13 (+20-23, 30-33) | — | Corners 1-4 (index = code − 10) |
+| `invisibleEdges` | `number?` | 70 | — (absent if the file has no 70) | Invisible edge flags, raw value. Bit-coded (`FaceEdgeInvisibility`): 1 = first edge, 2 = second, 4 = third, 8 = fourth edge is invisible |
+
+`invisibleEdges` is the integer as written; the parser does not decide which
+edges to draw. The older `shape` member of `FaceEntity` is never filled.
+
+### 3.8 WIPEOUT
+
+- Exported type: `WipeoutEntity` (`src/parser/entities/wipeout/types.ts`)
+- Discriminator: `type === 'WIPEOUT'`
+- Same group codes as IMAGE (subclass `AcDbRasterImage`), but existing WIPEOUT field names differ from IMAGE. Only `clipMode` is new and uses the IMAGE name.
+
+| Field | TS type | Code | Default | Meaning |
+| ----- | ------- | ---- | ------- | ------- |
+| `classVersion` | `number` | 90 | — | Class version |
+| `position` | `Point3D` | 10/20/30 | — | Insertion point (WCS) |
+| `uDirection` / `vDirection` | `Point3D` | 11 / 12 | — | U / V vector of a single pixel |
+| `imageSize` | `Point2D` | 13 | — | Image size in pixels |
+| `imageDefHardId` | `string` | 340 | — | Hard reference to imagedef |
+| `displayFlag` | `number` | 70 | — | Image display properties |
+| `isClipping` | `boolean` | 280 | — | Clipping state |
+| `brightness` / `contrast` / `fade` | `number` | 281 / 282 / 283 | `50` / — / `0` | Display values (note: the default object sets `constrast: 50`, a legacy spelling kept for compatibility) |
+| `imageDefReactorHardId` | `string` | 360 | — | Hard reference to imagedef_reactor |
+| `boundaryType` | `number` | 71 | — | 1 = rectangular, 2 = polygonal |
+| `numberOfVertices` | `number` | 91 | — | Number of clip boundary vertices |
+| `boundary` | `Point2D[]` | 14/24 (repeated) | — | Clip boundary vertices (OCS), in file order |
+| `clipMode` | `boolean` (optional, new) | 290 | — | Clip mode: `false` (0) = outside, `true` (1) = inside. 290 is a boolean group, so the scanner yields a boolean, same as IMAGE `clipMode` |
+
+### 3.9 VPORT (table entry)
+
+`VPortTableEntry` (`src/parser/tables/vport/types.ts`). Fields added on top of
+the existing ones; all are raw group values with no interpretation.
+
+| Field | Group | Notes |
+| ----- | ----- | ----- |
+| `viewportStatus` | 68 | R12-era files only. |
+| `viewportId` | 69 | R12-era files only. |
+| `fastZoom` | 73 | Raw. |
+| `snapOn` | 75 | Raw (0/1). |
+| `gridOn` | 76 | Raw (0/1). |
+| `snapStyle` | 77 | Raw. |
+| `snapIsoPair` | 78 | Raw. |
+| `ucsPerViewport` | 65 | 1 when the UCS is saved with the viewport. |
+| `gridFlags` | 60 | Grid display bit flags, raw. |
+| `namedUcsSoftId` | 345 | Named UCSTABLEREC handle. |
+| `baseUcsSoftId` | 346 | Base UCSTABLEREC handle. |
+| `sunHardId` | 361 | SUN object handle. |
+| `ambientColorIndex` | 63 | ACI. |
+| `ambientTrueColor` | 421 | 24-bit color. |
+| `ambientColorName` | 431 | Color name. |
+
+`ambientColor` is unchanged: it still holds the last of 63/421/431 in the record.
+
+### 3.10 LAYER (table entry)
+
+Defined in `src/parser/tables/layer/types.ts`. Fields added on top of the
+existing ones (`name`, `standardFlag`, `colorIndex`, `lineType`, `isPlotting`,
+`lineweight`, `plotStyleNameObjectId`, `materialObjectId`, common table fields):
+
+| Field | Type | Code | Description |
+|---|---|---|---|
+| `trueColor` | `number?` | 420 | 24-bit true color `0x00RRGGBB`, raw integer. |
+| `colorName` | `string?` | 430 | Color name (color book), raw string. |
+| `transparency` | `number?` | 440 | Transparency, only when written as a direct group (raw). |
+| `unknown348HardId` | `string?` | 348 | Hard-pointer handle after 347 (undocumented; raw). |
+| `xdata` | `XData[]?` | 1001… | Extended data, e.g. `AcCmTransparency`. Kept raw, not interpreted. |
+
+Layer transparency is normally stored as xdata `AcCmTransparency` (1071);
+the parser does not copy it into `transparency`.
+
+### 3.11 LAYOUT (object)
+
+`objects.byName.LAYOUT[]`. Fields of AcDbPlotSettings (see PLOTSETTINGS, e.g. `shadePlotId` 333) plus AcDbLayout:
+
+| Field | Type | Code | Description |
+| --- | --- | --- | --- |
+| `layoutName` | `string` | 1 | Layout name (inside AcDbLayout). |
+| `controlFlag` | `number` | 70 | Layout flags. |
+| `tabOrder` | `number` | 71 | Tab order. |
+| `minLimit` / `maxLimit` | `Point2D` | 10/20, 11/21 | Limits. |
+| `insertionPoint` | `Point3D` | 12/22/32 | Insertion base point. |
+| `minExtent` / `maxExtent` | `Point3D` | 14/24/34, 15/25/35 | Extents. |
+| `elevation` | `number` | 146 | Elevation. |
+| `ucsOrigin` / `ucsXAxis` / `ucsYAxis` | `Point3D` | 13/23/33, 16/26/36, 17/27/37 | UCS. |
+| `orthographicType` | `number` | 76 | Orthographic UCS type. |
+| `ownerObjectId` | `string?` | 330 | Owner (the 330 before any subclass marker). |
+| `paperSpaceTableId` | `string?` | 330 | Paper space block record (the 330 inside AcDbLayout). |
+| `viewportId` | `string?` | 331 | Last active viewport. |
+| `namedUcsId` | `string?` | 345 | Named UCS (UCS table record). |
+| `orthographicUcsId` | `string?` | 346 | Base orthographic UCS. |
+
+- The two 330 groups are told apart by position (the subclass they sit in), not by order. Files that write only the AcDbLayout 330 (dxflib/QCAD) get `paperSpaceTableId` and no `ownerObjectId`. A repeated 330 in the same place keeps its first value.
+
+### 3.12 OLE2FRAME
+
+- Exported type: `Ole2FrameEntity` (`src/parser/entities/ole2frame/types.ts`)
+- Discriminator: `type === 'OLE2FRAME'`
+- The OLE data is not interpreted; `binaryData` is the raw hex from the file.
+  A `310` group after `100 AcDbOle2Frame` goes to `binaryData`, not the
+  common `proxyEntity`.
+
+| Field | TS type | Code | Default | Meaning |
+| ----- | ------- | ---- | ------- | ------- |
+| `subclassMarker` | `'AcDbOle2Frame'` | 100 | — | Subclass marker |
+| `version` | `number?` | 70 | — | OLE version number |
+| `programName` | `string?` | 3 | — | Program name (e.g. `Paintbrush Picture`) |
+| `upperLeftCorner` | `Point3D?` | 10/20/30 | — | Upper-left corner (WCS) |
+| `lowerRightCorner` | `Point3D?` | 11/21/31 | — | Lower-right corner (WCS) |
+| `oleObjectType` | `number?` | 71 | — | 1 = Link, 2 = Embedded, 3 = Static |
+| `tileMode` | `number?` | 72 | — | 0 = model space, 1 = paper space |
+| `binaryDataLength` | `number?` | 90 | — | Length of binary data (bytes) |
+| `binaryData` | `string?` | 310 | — | All 310 chunks concatenated into one hex string |
+| `endMarker` | `string?` | 1 | — | End-of-data marker, the string `OLE` |
+
+### 3.13 Other OBJECTS
+
+Location: `parsed.objects.byName.<NAME>` (array). All carry the common object
+fields. Values are stored as read; nothing is interpreted.
+
+| Object | Field | Type | Code | Notes |
+| --- | --- | --- | --- | --- |
+| `XRECORD` | `subclassMarker` | `'AcDbXrecord'` | 100 | |
+| `XRECORD` | `cloneFlag` | `number?` | 280 | Duplicate record cloning flag (optional in the file) |
+| `XRECORD` | `data` | `ScannerGroup[]` | 1-369 (except 5, 105) | All data groups in file order as `{ code, value }` |
+| `ACDBDICTIONARYWDFLT` | (all `DICTIONARY` fields) | | | `subclassMarker` stays `'AcDbDictionary'` (first 100) |
+| `ACDBDICTIONARYWDFLT` | `defaultObjectHardId` | `string?` | 340 | Default object |
+| `SCALE` | `subclassMarker` | `'AcDbScale'` | 100 | |
+| `SCALE` | `flag` | `number?` | 70 | |
+| `SCALE` | `scaleName` | `string?` | 300 | e.g. `1:100` |
+| `SCALE` | `paperUnits` | `number?` | 140 | |
+| `SCALE` | `drawingUnits` | `number?` | 141 | |
+| `SCALE` | `isUnitScale` | `boolean?` | 290 | |
+| `DICTIONARYVAR` | `subclassMarker` | `'DictionaryVariables'` | 100 | |
+| `DICTIONARYVAR` | `schemaNumber` | `number?` | 280 | |
+| `DICTIONARYVAR` | `value` | `string?` | 1 | The variable name is the owning dictionary's entry name |
+| `WIPEOUTVARIABLES` | `subclassMarker` | `'AcDbWipeoutVariables'` | 100 | |
+| `WIPEOUTVARIABLES` | `displayImageFrame` | `number?` | 70 | Raw frame flag |
+| `RASTERVARIABLES` | `subclassMarker` | `'AcDbRasterVariables'` | 100 | |
+| `RASTERVARIABLES` | `classVersion` | `number?` | 90 | |
+| `RASTERVARIABLES` | `displayImageFrame` | `number?` | 70 | |
+| `RASTERVARIABLES` | `imageDisplayQuality` | `number?` | 71 | |
+| `RASTERVARIABLES` | `units` | `number?` | 72 | |
+| `SORTENTSTABLE` | `subclassMarker` | `'AcDbSortentsTable'` | 100 | |
+| `SORTENTSTABLE` | `blockRecordSoftId` | `string?` | 330 (after 100) | Owning block record |
+| `SORTENTSTABLE` | `entries` | `{ entityId: string; sortHandle?: string }[]?` | 331 / 5 | Pairs in file order; the repeated `5` is the sort handle, not the object handle |
+
+Object types without a dedicated parser keep only `name`, `handle` (5),
+`ownerObjectId` (first 330) and `extensions` (102 groups); their other groups
+are skipped.
+
 ## 4. Behaviour notes
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows
@@ -556,11 +731,43 @@ Example (`trace/tc0.partial_dxf`):
   become `true` when non-zero instead of throwing. A point whose `20` (y) group
   is missing gets `y = 0`. `ENDBLK` without `100 AcDbBlockEnd` (R12) still ends
   the block.
-- **Unknown group codes.** When an entity or object contains a group code its
-  parser does not know, parsing of that entity stops at that code: fields read
-  so far are kept, the remaining groups of that entity are skipped, and the
-  next entity is parsed normally. A field missing from the output can mean the
-  code came after an unknown one.
+- **Records are read to the end.** Every entity, table entry, object and
+  class is read up to the next group code `0`. A group code its parser does not
+  know is skipped (not stored) and the groups after it are still parsed. When a
+  single-value group code appears twice in a record, the first value is kept
+  and the repeat is skipped. A `100` subclass marker the parser does not know
+  (a custom subclass, an unknown DIMENSION subtype) is skipped together with
+  all its groups, up to the next known `100`, xdata (`1001`) or the end of the
+  record, so its groups never land in fields of other subclasses. Before this, parsing of the record stopped at the
+  first unknown or repeated code, so fields after it (for example a
+  DIMENSION's `styleName`/`subDefinitionPoint1`, BLOCK_RECORD `insertionUnits`,
+  DIMSTYLE `DIMTDEC`, trailing `xdata`) were missing. No field was renamed;
+  those fields are now filled when the file has them. Nested blocks (xdata,
+  `102` groups, MULTILEADER `CONTEXT_DATA{`, HATCH boundary paths, ...) keep
+  their own boundaries. A `101 Embedded Object` group (for example the MTEXT
+  inside a multiline ATTRIB/ATTDEF) still ends the record's own fields: the
+  embedded groups are skipped so they are not mistaken for the parent's
+  fields. `npm run compare:parse -- <file-or-folder>` compares
+  the output with the published package (default `dxf-json@0.19.0`).
+- **`dataLines` (3DSOLID, BODY, REGION, SURFACE family).** New field,
+  `string[]`. Every proprietary (ACIS) data line in file order: each group `1`
+  starts a line and each following group `3` (continuation of a group 1
+  longer than 255 characters) is appended to it. `data` keeps its old value
+  (group 3 chunks before the first group 1, plus the first group 1); read
+  `dataLines` for the whole data.
+- **`insertionPoint` (DIMENSION, ARC_DIMENSION).** `Point3D`, optional, group
+  codes `12/22/32`: insertion point for clones of a dimension (Baseline and
+  Continue), in OCS. It was read only inside `AcDbAlignedDimension`; it is now
+  also read from the common `AcDbDimension` group (R12 files without subclass
+  markers, and writers that put it there), for every dimension type. When both
+  groups have it, the `AcDbAlignedDimension` value is kept whatever the order;
+  a repeated `12` in the common group keeps its first value.
+
+- **`hasRevisionGuid` / `guid` (3DSOLID, BODY, REGION).** New fields, groups
+  `290` and `2` of AcDbModelerGeometry (R2013+), same names as the SURFACE
+  family. In R2013+ files these entities have no group `1`/`3` data; their
+  ACIS data is in `acdsData.records` (match `entityHandle` to the entity
+  `handle`).
 - **`isVisible` is inverted.** See section 2: `true` means hidden. It is deprecated; read `isInvisible` instead.
 
 ## 5. Numeric precision

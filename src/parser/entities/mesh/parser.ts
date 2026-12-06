@@ -1,7 +1,7 @@
 import { isMatched } from '../../shared/isMatched.ts'
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -120,7 +120,7 @@ const MeshEntityParserSnippets: DXFParserSnippet[] = [
 
 export class MeshEntityParser {
   static ForEntityName = 'MESH'
-  private parser = createParser(MeshEntityParserSnippets)
+  private parser = createRecordParser(MeshEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

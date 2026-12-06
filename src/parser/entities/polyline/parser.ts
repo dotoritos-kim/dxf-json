@@ -2,7 +2,7 @@ import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import { isMatched } from '../../shared/isMatched.ts'
 import {
   Abort,
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -112,7 +112,10 @@ const PolylineParserSnippets: DXFParserSnippet[] = [
 
 export class PolylineParser {
   static ForEntityName = 'POLYLINE'
-  private parser = createParser(PolylineParserSnippets, DefaultPolylineEntity)
+  private parser = createRecordParser(
+    PolylineParserSnippets,
+    DefaultPolylineEntity,
+  )
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

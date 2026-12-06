@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -88,7 +88,7 @@ function createSurfaceSnippets(
     },
     value(2, 'guid'),
     value(290, 'hasRevisionGuid', ToBoolean),
-    ...createLongStringSnippet('data'),
+    ...createLongStringSnippet('data', 'dataLines'),
     value(70, 'version'),
     { code: 100 }, // AcDbModelerGeometry
     value(350, 'historyObjectSoftId'),
@@ -186,7 +186,7 @@ function createSurfaceParserClass<T>(
 
   return class {
     static ForEntityName = entityName
-    readonly parser = createParser(snippets)
+    readonly parser = createRecordParser(snippets)
 
     parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): T {
       const entity = {} as any

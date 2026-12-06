@@ -47,3 +47,21 @@ export const DictionarySnippets: DXFParserSnippet[] = [
   },
   ...CommonObjectSnippets,
 ]
+
+/**
+ * ACDBDICTIONARYWDFLT (DXF name of DICTIONARYWDFLT): a DICTIONARY (AcDbDictionary) followed by
+ * `100 AcDbDictionaryWithDefault` and `340` (hard pointer to the default object).
+ */
+export const DictionaryWithDefaultSnippets: DXFParserSnippet[] = [
+  {
+    // second marker `100 AcDbDictionaryWithDefault`; `subclassMarker` keeps
+    // the first one (AcDbDictionary)
+    code: 100,
+  },
+  {
+    code: 340,
+    name: 'defaultObjectHardId',
+    parser: Identity,
+  },
+  ...DictionarySnippets,
+]

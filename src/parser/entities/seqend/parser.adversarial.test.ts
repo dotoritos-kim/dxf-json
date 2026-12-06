@@ -202,10 +202,10 @@ describe('SEQEND 순서 뒤섞임/중복 (O)', () => {
     expect(e).toMatchObject({ handle: '1', ownerBlockRecordSoftId: '2', layer: 'A' })
   })
 
-  test('O-02 중복 8 → 첫 값 유지, 이후 그룹은 버리고 다음 엔티티는 유지 (현재 동작)', () => {
+  test('O-02 중복 8 → 첫 값 유지, 이후 그룹도 파싱, 다음 엔티티 유지', () => {
     const [e, l] = ents(['0', 'SEQEND', '5', '1', '8', 'A', '8', 'B', '62', '3', ...LINE('99')])
     expect(e.layer).toBe('A')
-    expect(e.colorIndex).toBeUndefined() // 중복 뒤 그룹 손실(파서 제너레이터 공통 동작)
+    expect(e.colorIndex).toBe(3) // 중복 뒤 그룹도 레코드 끝까지 파싱
     expect(l).toMatchObject({ type: 'LINE', handle: '99' })
   })
 
@@ -214,13 +214,12 @@ describe('SEQEND 순서 뒤섞임/중복 (O)', () => {
     expect(e.handle).toBe('1')
   })
 
-  test('O-04 100 마커 3회 → 크래시 없이 앞 두 개만 소비', () => {
+  test('O-04 100 마커 3회 → 크래시 없이 첫 마커가 subclassMarker (AcDbEntity 가 아닌 마커는 공통 스니펫이 받지 않음)', () => {
     const list = ents(['0', 'SEQEND', '5', '1', '100', 'A', '100', 'B', '100', 'C', ...LINE('99')])
-    expect(list[0].subclassMarker).toBe('B')
+    expect(list[0].subclassMarker).toBe('A')
     expect(types(list)).toEqual(['SEQEND', 'LINE'])
   })
 
-  it.todo('O-05 중복/미지원 그룹 이후의 정상 그룹도 계속 파싱해야 하는가(스펙 미정, 공통 파서 제너레이터 정책)')
 })
 
 // ───────────────────────── S: 구조 적대적 ─────────────────────────
@@ -246,10 +245,10 @@ describe('SEQEND 구조 적대적 (S)', () => {
     expect(list.at(-1).handle).toBe('98')
   })
 
-  test('S-05 알 수 없는 그룹코드 → 크래시 없음, 다음 엔티티 유지 (이후 그룹은 손실: 현재 동작)', () => {
+  test('S-05 알 수 없는 그룹코드 → 건너뛰고 이후 그룹 파싱, 다음 엔티티 유지', () => {
     const list = ents(['0', 'SEQEND', '5', '1', '999', 'comment', '1071', '5', '8', 'A', ...LINE('99')])
     expect(list[0].handle).toBe('1')
-    expect(list[0].layer).toBeUndefined()
+    expect(list[0].layer).toBe('A')
     expect(list[1].handle).toBe('99')
   })
 

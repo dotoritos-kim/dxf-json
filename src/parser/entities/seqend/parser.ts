@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
 } from '../../shared/parserGenerator.ts'
@@ -18,7 +18,7 @@ const SeqendEntityParserSnippets: DXFParserSnippet[] = [
 
 export class SeqendEntityParser {
   static ForEntityName = 'SEQEND'
-  private parser = createParser(SeqendEntityParserSnippets)
+  private parser = createRecordParser(SeqendEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

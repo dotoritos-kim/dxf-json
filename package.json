@@ -25,7 +25,8 @@
     "typetest": "npm --workspace=integration-test run build",
     "print": "vite-node ./scripts/print.ts",
     "verify:binary-dxf": "vite-node ./scripts/verify-binary-dxf.ts",
-    "verify:stream-parser": "vite-node ./scripts/verify-stream-parser.ts"
+    "verify:stream-parser": "vite-node ./scripts/verify-stream-parser.ts",
+    "compare:parse": "vite-node ./scripts/compare-parse.ts"
   },
   "repository": {
     "type": "git",

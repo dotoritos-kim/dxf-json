@@ -20,6 +20,12 @@ export interface CommonDxfEntity {
   layoutTabName?: string
   lineType?: string
   materialObjectHardId?: string
+  /**
+   * Hard-pointer ID/handle to the visual style object (group 348 in the
+   * AcDbEntity subclass). Written by newer files (e.g. AC1032) on some
+   * entities. Raw handle only; not resolved.
+   */
+  visualStyleHardId?: string
   colorIndex?: ColorIndex
   lineweight?: number // 문서에는 무조건 있다고 하는데, 실제로는 없는 경우 많음
   /** @default 1 If not presented */
@@ -169,6 +175,11 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   {
+    code: 348,
+    name: 'visualStyleHardId',
+    parser: Identity,
+  },
+  {
     code: 347,
     name: 'materialObjectHardId',
     parser: Identity,
@@ -194,7 +205,10 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
     parser: ToBoolean,
   },
   {
-    code: 100, // AcDbEntity를 소모시키기 위함
+    // consumes `100 AcDbEntity` only; any other subclass marker goes to the
+    // entity's own 100 snippet even when `AcDbEntity` is not written
+    code: 100,
+    match: (value) => value === 'AcDbEntity',
   },
   {
     code: 330,
@@ -220,19 +234,45 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
   },
 ]
 
+// Records whose long string is complete: a second group 1 was seen.
+// Kept outside the entity so nothing extra shows up in the output.
+const longStringClosed = new WeakSet<object>()
+
 /**
  * This embeds the text separated in mulitple code 1 and code 3.
  * Note that this inject _code3text to ensure the order,
  * and this shouldn't be used for public.
  *
+ * `fieldName` keeps its historical value: the group 3 chunks plus the first
+ * group 1. Groups 1/3 after a second group 1 (multi-line ACIS data) do not
+ * change it. When `linesFieldName` is given, every line is also collected
+ * there in file order: each group 1 starts a new line and each group 3 is
+ * appended to the current line ("additional lines of proprietary data if the
+ * previous group 1 string is greater than 255 characters").
+ *
  * @internal
  */
-export function createLongStringSnippet(fieldName: string): DXFParserSnippet[] {
+export function createLongStringSnippet(
+  fieldName: string,
+  linesFieldName?: string,
+): DXFParserSnippet[] {
+  const pushLine = (entity: any, value: unknown, append: boolean) => {
+    if (!linesFieldName) return
+    const lines: string[] = (entity[linesFieldName] ??= [])
+    if (append && lines.length) {
+      lines[lines.length - 1] += String(value)
+    } else {
+      lines.push(String(value))
+    }
+  }
+
   return [
     {
       code: 3,
       name: fieldName,
       parser(curr, _, entity) {
+        pushLine(entity, curr.value, true)
+        if (longStringClosed.has(entity)) return entity[fieldName]
         entity._code3text = (entity._code3text ?? '') + curr.value
         return entity._code3text + (entity._code1text ?? '')
       },
@@ -243,9 +283,16 @@ export function createLongStringSnippet(fieldName: string): DXFParserSnippet[] {
       code: 1,
       name: fieldName,
       parser(curr, _, entity) {
+        pushLine(entity, curr.value, false)
+        if (entity._code1text !== undefined) {
+          longStringClosed.add(entity)
+        }
+        if (longStringClosed.has(entity)) return entity[fieldName]
         entity._code1text = curr.value
         return (entity._code3text ?? '') + entity._code1text
       },
+      isMultiple: true,
+      isReducible: true,
     },
   ]
 }

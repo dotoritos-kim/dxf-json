@@ -1,5 +1,5 @@
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -65,4 +65,6 @@ export const UcsTableEntryParserSnippets: DXFParserSnippet[] = [
   },
   ...CommonTableEntryParserSnippets,
 ]
-export const parseUcsTableEntry = createParser(UcsTableEntryParserSnippets)
+export const parseUcsTableEntry = createRecordParser(
+  UcsTableEntryParserSnippets,
+)

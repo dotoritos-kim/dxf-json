@@ -1,5 +1,5 @@
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -40,10 +40,34 @@ import { CommonTableEntryParserSnippets } from '../shared.ts'
  * different subclass (`AcDbViewport`), not this table parser.
  */
 const VPortTableParserSnippets: DXFParserSnippet[] = [
+  // Groups below were previously skipped; raw values, no interpretation.
+  { code: 361, name: 'sunHardId', parser: Identity },
+  { code: 346, name: 'baseUcsSoftId', parser: Identity },
+  { code: 345, name: 'namedUcsSoftId', parser: Identity },
+  { code: 60, name: 'gridFlags', parser: Identity },
+  { code: 65, name: 'ucsPerViewport', parser: Identity },
+  { code: 78, name: 'snapIsoPair', parser: Identity },
+  { code: 77, name: 'snapStyle', parser: Identity },
+  { code: 76, name: 'gridOn', parser: Identity },
+  { code: 75, name: 'snapOn', parser: Identity },
+  { code: 73, name: 'fastZoom', parser: Identity },
+  { code: 69, name: 'viewportId', parser: Identity },
+  { code: 68, name: 'viewportStatus', parser: Identity },
   {
     code: [63, 421, 431],
     name: 'ambientColor',
-    parser: Identity,
+    // `ambientColor` keeps its historical value (last of 63/421/431);
+    // each group is also kept separately so none is lost.
+    parser(curr, _scanner, entity) {
+      const key =
+        curr.code === 63
+          ? 'ambientColorIndex'
+          : curr.code === 421
+            ? 'ambientTrueColor'
+            : 'ambientColorName'
+      entity[key] ??= curr.value
+      return curr.value
+    },
   },
   {
     code: 142,
@@ -247,4 +271,4 @@ const VPortTableParserSnippets: DXFParserSnippet[] = [
   ...CommonTableEntryParserSnippets,
 ]
 
-export const parseVPortTable = createParser(VPortTableParserSnippets)
+export const parseVPortTable = createRecordParser(VPortTableParserSnippets)

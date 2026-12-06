@@ -1,7 +1,7 @@
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import { CommonEntitySnippets } from '../shared.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
   PointParser,
@@ -29,7 +29,7 @@ const RayEntityParserSnippets: DXFParserSnippet[] = [
 
 export class RayParser {
   static ForEntityName = 'RAY'
-  private parser = createParser(RayEntityParserSnippets)
+  private parser = createRecordParser(RayEntityParserSnippets)
 
   parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup) {
     const entity = {} as any

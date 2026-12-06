@@ -31,7 +31,21 @@ export const XRecordDXFObjectSnippet: DXFParserSnippet[] = [
   {
     code: 100,
     name: 'subclassMarker',
-    parser: Identity,
+    parser(curr, scanner, entity) {
+      // 280 (clone flag) is optional. When it is missing, the data groups
+      // follow the subclass marker directly.
+      const next = scanner.next()
+      if (next.code !== 280 && checkXRecordGroup(next.code) && !entity.data) {
+        entity.data = []
+        let g = next
+        while (checkXRecordGroup(g.code)) {
+          entity.data.push(g)
+          g = scanner.next()
+        }
+      }
+      scanner.rewind()
+      return curr.value
+    },
   },
   ...CommonObjectSnippets,
 ]

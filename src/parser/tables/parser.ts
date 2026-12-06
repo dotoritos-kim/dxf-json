@@ -1,6 +1,6 @@
 import type { DxfArrayScanner, ScannerGroup } from '../DxfArrayScanner.ts'
 import {
-  createParser,
+  createRecordParser,
   DXFParserSnippet,
   Identity,
 } from '../shared/parserGenerator.ts'
@@ -67,7 +67,7 @@ const CommonTableParserSnippets: DXFParserSnippet[] = [
   },
 ]
 
-const parseCommonTable = createParser(CommonTableParserSnippets)
+const parseCommonTable = createRecordParser(CommonTableParserSnippets)
 
 export function parseTables(curr: ScannerGroup, scanner: DxfArrayScanner) {
   const tables = {} as any

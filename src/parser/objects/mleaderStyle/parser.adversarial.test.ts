@@ -302,11 +302,11 @@ describe('MLEADERSTYLE 순서/중복 (O)', () => {
     expect(s).toMatchObject({ handle: 'FF', ownerObjectId: '1', description: 'Late' })
   })
 
-  it('O-03 중복 그룹코드: 첫 값만 취하고 이후 그룹은 버림 (현재 동작 문서화)', () => {
+  it('O-03 중복 그룹코드: 첫 값 유지, 이후 그룹도 파싱', () => {
     const [s] = styles([...head(), [3, 'First'], [3, 'Second'], [45, 2.5]])
     expect(s.description).toBe('First')
-    // 중복 코드에서 파서가 멈추므로 그 뒤 필드는 유실된다.
-    expect(s.textHeight).toBeUndefined()
+    // 중복 코드는 건너뛰고 레코드 끝까지 읽는다.
+    expect(s.textHeight).toBe(2.5)
   })
 
   it('O-04 중복 뒤에도 다음 객체는 잃지 않음', () => {
@@ -365,10 +365,10 @@ describe('MLEADERSTYLE 구조 적대적 (S)', () => {
     expect(r.byName.DICTIONARY[0]).toMatchObject({ handle: 'D' })
   })
 
-  it('S-06 알 수 없는 그룹코드: 그 앞 필드는 유지, 뒤 필드는 유실 (현재 동작 문서화)', () => {
+  it('S-06 알 수 없는 그룹코드: 건너뛰고 뒤 필드도 파싱', () => {
     const [s] = styles([...head(), [170, 2], [999, 'comment'], [45, 2.5]])
     expect(s.contentType).toBe(2)
-    expect(s.textHeight).toBeUndefined()
+    expect(s.textHeight).toBe(2.5)
   })
 
   it('S-07 알 수 없는 그룹코드 뒤에도 다음 객체는 잃지 않음', () => {
@@ -377,7 +377,6 @@ describe('MLEADERSTYLE 구조 적대적 (S)', () => {
     expect(r[1].description).toBe('kept')
   })
 
-  it.todo('S-08 알 수 없는 그룹코드를 건너뛰고 이후 필드 계속 파싱할지 — 다른 객체 파서와 공통 정책 결정 필요')
 
   it('S-09 잘못된 타입 값(핸들 자리에 숫자, 정수 자리에 문자열)', () => {
     const [s] = styles([...head(), [340, 12345], [174, 'left']])
