@@ -106,7 +106,7 @@ export function createParser(
             continue
           }
           // unknown (or already consumed) group inside the record: skip it
-          curr = scanner.next()
+          curr = skipGroup(curr, scanner, snippetMaps, contextIndex)
           continue
         }
         scanner.rewind()
@@ -123,7 +123,7 @@ export function createParser(
       if (parsedValue === Abort) {
         if (toRecordEnd && curr.code !== 0) {
           // the snippet declined this group; skip it and keep reading
-          curr = scanner.next()
+          curr = skipGroup(curr, scanner, snippetMaps, contextIndex)
           continue
         }
         scanner.rewind()
@@ -203,6 +203,36 @@ function createSnippetMaps(snippets: DXFParserSnippet[], isDebugMode = false) {
     },
     [{}] as Record<number, DXFParserSnippet[]>[],
   )
+}
+
+/**
+ * Skips one group that the record parser could not use and returns the next
+ * group to look at.
+ *
+ * A skipped `100` subclass marker starts a subclass this parser does not know
+ * (an application's custom subclass, an unknown DIMENSION subtype, ...). Its
+ * groups must not be stored into fields of the subclasses before it, since the
+ * same codes mean other things there. So the whole unknown subclass is skipped:
+ * up to the next `100` this parser has a snippet for, the start of xdata
+ * (`1001`), or the end of the record (`0`).
+ */
+function skipGroup(
+  curr: ScannerGroup,
+  scanner: DxfArrayScanner,
+  snippetMaps: Record<number, DXFParserSnippet[]>[],
+  contextIndex: number,
+): ScannerGroup {
+  if (curr.code !== 100) return scanner.next()
+
+  let next = scanner.next()
+  while (
+    next.code !== 0 &&
+    next.code !== 1001 &&
+    !(next.code === 100 && findSnippetMap(snippetMaps, 100, contextIndex))
+  ) {
+    next = scanner.next()
+  }
+  return next
 }
 
 function findSnippetMap(

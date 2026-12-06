@@ -351,3 +351,42 @@ describe('nested sub-parsers keep their boundaries', () => {
     expect(next.handle).toBe('L2')
   })
 })
+
+describe('unknown subclass is skipped as a whole', () => {
+  it('groups of a custom subclass do not overwrite fields of earlier subclasses', () => {
+    const [line] = parseEntities([
+      [0, 'LINE'], [5, '1A'], [100, 'AcDbEntity'], [8, '0'],
+      [100, 'AcDbLine'], [10, 0], [20, 0], [30, 0], [11, 1], [21, 1], [31, 0],
+      [100, 'AcDbCustomExt'], [62, 5], [39, 7], [210, 0], [220, 1], [230, 0],
+    ])
+    expect(line.startPoint).toEqual({ x: 0, y: 0, z: 0 })
+    expect(line.endPoint).toEqual({ x: 1, y: 1, z: 0 })
+    expect(line.colorIndex).toBeUndefined()
+    expect(line.thickness ?? 0).toBe(0)
+    expect(line.extrusionDirection ?? { x: 0, y: 0, z: 1 }).toEqual({ x: 0, y: 0, z: 1 })
+  })
+
+  it('xdata after a custom subclass is still read', () => {
+    const [line] = parseEntities([
+      [0, 'LINE'], [5, '1B'], [100, 'AcDbEntity'], [8, '0'],
+      [100, 'AcDbLine'], [10, 0], [20, 0], [30, 0], [11, 1], [21, 1], [31, 0],
+      [100, 'AcDbCustomExt'], [39, 7],
+      [1001, 'APP'], [1000, 'hello'],
+    ])
+    expect(line.thickness ?? 0).toBe(0)
+    expect(line.xdata?.[0]?.appName).toBe('APP')
+  })
+
+  it('groups of an unknown DIMENSION subtype do not go into common DIMENSION fields', () => {
+    const [dim] = parseEntities([
+      [0, 'DIMENSION'], [5, '1C'], [100, 'AcDbEntity'], [8, '0'],
+      [100, 'AcDbDimension'], [2, '*D1'], [10, 1], [20, 2], [30, 0],
+      [11, 3], [21, 4], [31, 0], [70, 32], [3, 'Standard'],
+      [100, 'AcDbFutureDimension'], [53, 99], [210, 0], [220, 1], [230, 0],
+    ])
+    expect(dim.definitionPoint).toEqual({ x: 1, y: 2, z: 0 })
+    expect(dim.styleName).toBe('Standard')
+    expect(dim.textRotation).toBeUndefined()
+    expect(dim.extrusionDirection ?? { x: 0, y: 0, z: 1 }).toEqual({ x: 0, y: 0, z: 1 })
+  })
+})
