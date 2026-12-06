@@ -607,6 +607,23 @@ the existing ones; all are raw group values with no interpretation.
 
 `ambientColor` is unchanged: it still holds the last of 63/421/431 in the record.
 
+### 3.7 LAYER (table entry)
+
+Defined in `src/parser/tables/layer/types.ts`. Fields added on top of the
+existing ones (`name`, `standardFlag`, `colorIndex`, `lineType`, `isPlotting`,
+`lineweight`, `plotStyleNameObjectId`, `materialObjectId`, common table fields):
+
+| Field | Type | Code | Description |
+|---|---|---|---|
+| `trueColor` | `number?` | 420 | 24-bit true color `0x00RRGGBB`, raw integer. |
+| `colorName` | `string?` | 430 | Color name (color book), raw string. |
+| `transparency` | `number?` | 440 | Transparency, only when written as a direct group (raw). |
+| `unknown348HardId` | `string?` | 348 | Hard-pointer handle after 347 (undocumented; raw). |
+| `xdata` | `XData[]?` | 1001… | Extended data, e.g. `AcCmTransparency`. Kept raw, not interpreted. |
+
+Layer transparency is normally stored as xdata `AcCmTransparency` (1071);
+the parser does not copy it into `transparency`.
+
 ## 4. Behaviour notes
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows
