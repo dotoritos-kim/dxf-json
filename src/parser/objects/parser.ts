@@ -55,12 +55,22 @@ export function parseObjects(curr: ScannerGroup, scanner: DxfArrayScanner) {
     const objectName = curr.value as string
     // Object types without a dedicated parser still keep their common
     // fields (handle, ownerObjectId, 102 extensions) instead of being dropped.
-    const snippets = Object.prototype.hasOwnProperty.call(ObjectSchemas, objectName)
+    const hasDedicatedParser = Object.prototype.hasOwnProperty.call(
+      ObjectSchemas,
+      objectName,
+    )
+    const snippets = hasDedicatedParser
       ? ObjectSchemas[objectName]
       : CommonObjectSnippets
 
     if (curr.code === 0 && snippets?.length) {
-      const parser = createRecordParser(snippets)
+      // objects without a dedicated parser also keep every other group raw
+      // in `groups` ({ code, value }, file order)
+      const parser = createRecordParser(
+        snippets,
+        undefined,
+        hasDedicatedParser ? {} : { skippedGroupsField: 'groups' },
+      )
       const parsedObject = { name: objectName } as any
 
       curr = scanner.next()

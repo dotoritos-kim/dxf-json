@@ -6,7 +6,10 @@ import { CommonObjectSnippets } from '../shared.ts'
 
 /*
   XRECORD OBJECT has no fixed form.
-  It may contain whatever between 1 ~ 369 except 5 and 105 indefinetly.
+  The reference lists codes 1 ~ 369 (except 5 and 105), but AutoCAD also
+  writes others in XRECORD data (e.g. 420/430/440 in layer override
+  XRECORDs). So every group up to the end of the record (0) or the start of
+  xdata (1001) is kept in `data`, in file order.
   For more information, see https://help.autodesk.com/view/OARX/2018/ENU/?guid=GUID-24668FAF-AE03-41AE-AFA4-276C3692827F
 */
 export const XRecordDXFObjectSnippet: DXFParserSnippet[] = [
@@ -51,5 +54,5 @@ export const XRecordDXFObjectSnippet: DXFParserSnippet[] = [
 ]
 
 function checkXRecordGroup(code: number): boolean {
-  return 1 <= code && code <= 369 && code !== 5 && code !== 105
+  return code !== 0 && code !== 1001
 }

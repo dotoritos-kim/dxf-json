@@ -1,7 +1,10 @@
 import { DXFParserSnippet, Identity } from '../shared/parserGenerator.ts'
 import { isMatched } from '../shared/isMatched.ts'
+import { XDataParserSnippets } from '../shared/xdata/parser.ts'
 
 export const CommonTableEntryParserSnippets: DXFParserSnippet[] = [
+  // xdata (1001 ...) at the end of any table entry
+  ...XDataParserSnippets,
   {
     code: 100,
     name: 'subclassMarker',
