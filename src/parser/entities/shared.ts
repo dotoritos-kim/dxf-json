@@ -20,6 +20,12 @@ export interface CommonDxfEntity {
   layoutTabName?: string
   lineType?: string
   materialObjectHardId?: string
+  /**
+   * Hard-pointer ID/handle to the visual style object (group 348 in the
+   * AcDbEntity subclass). Written by newer files (e.g. AC1032) on some
+   * entities. Raw handle only; not resolved.
+   */
+  visualStyleHardId?: string
   colorIndex?: ColorIndex
   lineweight?: number // 문서에는 무조건 있다고 하는데, 실제로는 없는 경우 많음
   /** @default 1 If not presented */
@@ -166,6 +172,11 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
   {
     code: 62,
     name: 'colorIndex',
+    parser: Identity,
+  },
+  {
+    code: 348,
+    name: 'visualStyleHardId',
     parser: Identity,
   },
   {
