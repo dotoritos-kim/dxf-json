@@ -54,6 +54,11 @@ export const DictionarySnippets: DXFParserSnippet[] = [
  */
 export const DictionaryWithDefaultSnippets: DXFParserSnippet[] = [
   {
+    // second marker `100 AcDbDictionaryWithDefault`; `subclassMarker` keeps
+    // the first one (AcDbDictionary)
+    code: 100,
+  },
+  {
     code: 340,
     name: 'defaultObjectHardId',
     parser: Identity,

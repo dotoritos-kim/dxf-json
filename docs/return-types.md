@@ -69,7 +69,7 @@ data of 3DSOLID/REGION/BODY/SURFACE in R2013+ files):
 
 `groups` lists every group of the record in file order (the leading `0` not
 included). A run of consecutive `310` groups becomes one group whose value is
-the joined hex string, upper-cased so ASCII and binary DXF give the same value.
+the joined hex string as written (binary DXF gives lower-case hex, ASCII DXF keeps the file's case).
 
 ## 2. Common entity fields
 
@@ -576,7 +576,7 @@ Example (`trace/tc0.partial_dxf`):
 `invisibleEdges` is the integer as written; the parser does not decide which
 edges to draw. The older `shape` member of `FaceEntity` is never filled.
 
-### 3.7 WIPEOUT
+### 3.8 WIPEOUT
 
 - Exported type: `WipeoutEntity` (`src/parser/entities/wipeout/types.ts`)
 - Discriminator: `type === 'WIPEOUT'`
@@ -598,7 +598,7 @@ edges to draw. The older `shape` member of `FaceEntity` is never filled.
 | `boundary` | `Point2D[]` | 14/24 (repeated) | — | Clip boundary vertices (OCS), in file order |
 | `clipMode` | `boolean` (optional, new) | 290 | — | Clip mode: `false` (0) = outside, `true` (1) = inside. 290 is a boolean group, so the scanner yields a boolean, same as IMAGE `clipMode` |
 
-### 3.7 VPORT (table entry)
+### 3.9 VPORT (table entry)
 
 `VPortTableEntry` (`src/parser/tables/vport/types.ts`). Fields added on top of
 the existing ones; all are raw group values with no interpretation.
@@ -623,7 +623,7 @@ the existing ones; all are raw group values with no interpretation.
 
 `ambientColor` is unchanged: it still holds the last of 63/421/431 in the record.
 
-### 3.7 LAYER (table entry)
+### 3.10 LAYER (table entry)
 
 Defined in `src/parser/tables/layer/types.ts`. Fields added on top of the
 existing ones (`name`, `standardFlag`, `colorIndex`, `lineType`, `isPlotting`,
@@ -640,7 +640,7 @@ existing ones (`name`, `standardFlag`, `colorIndex`, `lineType`, `isPlotting`,
 Layer transparency is normally stored as xdata `AcCmTransparency` (1071);
 the parser does not copy it into `transparency`.
 
-### 3.7 LAYOUT (object)
+### 3.11 LAYOUT (object)
 
 `objects.byName.LAYOUT[]`. Fields of AcDbPlotSettings (see PLOTSETTINGS, e.g. `shadePlotId` 333) plus AcDbLayout:
 
@@ -663,7 +663,7 @@ the parser does not copy it into `transparency`.
 
 - The two 330 groups are told apart by position (the subclass they sit in), not by order. Files that write only the AcDbLayout 330 (dxflib/QCAD) get `paperSpaceTableId` and no `ownerObjectId`. A repeated 330 in the same place keeps its first value.
 
-### 3.7 OLE2FRAME
+### 3.12 OLE2FRAME
 
 - Exported type: `Ole2FrameEntity` (`src/parser/entities/ole2frame/types.ts`)
 - Discriminator: `type === 'OLE2FRAME'`
@@ -684,7 +684,7 @@ the parser does not copy it into `transparency`.
 | `binaryData` | `string?` | 310 | — | All 310 chunks concatenated into one hex string |
 | `endMarker` | `string?` | 1 | — | End-of-data marker, the string `OLE` |
 
-### 3.7 Other OBJECTS
+### 3.13 Other OBJECTS
 
 Location: `parsed.objects.byName.<NAME>` (array). All carry the common object
 fields. Values are stored as read; nothing is interpreted.
@@ -735,7 +735,10 @@ are skipped.
   class is read up to the next group code `0`. A group code its parser does not
   know is skipped (not stored) and the groups after it are still parsed. When a
   single-value group code appears twice in a record, the first value is kept
-  and the repeat is skipped. Before this, parsing of the record stopped at the
+  and the repeat is skipped. A `100` subclass marker the parser does not know
+  (a custom subclass, an unknown DIMENSION subtype) is skipped together with
+  all its groups, up to the next known `100`, xdata (`1001`) or the end of the
+  record, so its groups never land in fields of other subclasses. Before this, parsing of the record stopped at the
   first unknown or repeated code, so fields after it (for example a
   DIMENSION's `styleName`/`subDefinitionPoint1`, BLOCK_RECORD `insertionUnits`,
   DIMSTYLE `DIMTDEC`, trailing `xdata`) were missing. No field was renamed;

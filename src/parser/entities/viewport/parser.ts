@@ -246,13 +246,14 @@ const ViewportParserSnippets: DXFParserSnippet[] = [
   ...CommonEntitySnippets,
   {
     // 348 appears in both AcDbEntity (visualStyleHardId) and AcDbViewport
-    // (visualStyleId). `subclassMarker` is only set once `100 AcDbViewport`
-    // has been read, so it tells which subclass this group belongs to.
+    // (visualStyleId). AcDbViewport starts with its center point (10), so a
+    // 348 read before `viewportCenter` belongs to AcDbEntity. This does not
+    // depend on `100 AcDbEntity` being written.
     // First value wins, as for any other non-multiple group.
     code: 348,
     isMultiple: true,
     parser(curr, _, entity) {
-      if (entity.subclassMarker === undefined) {
+      if (entity.viewportCenter === undefined) {
         entity.visualStyleHardId ??= curr.value
       } else {
         entity.visualStyleId ??= curr.value

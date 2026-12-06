@@ -59,12 +59,12 @@ export function parseAcdsData(
   return result
 }
 
-// Hex is upper-cased so ASCII DXF (upper-case hex) and binary DXF (decoded
-// to lower-case hex) give the same value.
+// 310 chunks are joined as written (no case change), like other binary
+// chunk fields. Binary DXF gives lower-case hex, ASCII DXF the file's case.
 function pushGroup(groups: AcdsDataGroup[], curr: ScannerGroup) {
   const last = groups[groups.length - 1]
   if (curr.code === 310) {
-    const hex = String(curr.value).toUpperCase()
+    const hex = String(curr.value)
     if (last?.code === 310) last.value += hex
     else groups.push({ code: 310, value: hex })
   } else {

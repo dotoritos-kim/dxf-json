@@ -132,3 +132,21 @@ describe('AcDbModelerGeometry 290 / 2', () => {
     expect(e.version).toBe(1)
   })
 })
+
+describe('ACDSDATA 310 chunks keep the file text', () => {
+  it('lower-case hex is not upper-cased', () => {
+    const text = toText([
+      ...section('ENTITIES', SOLID_R2013),
+      ...section(
+        'ACDSDATA',
+        ACDS.map(([c, v]): Pair => (c === 310 ? [c, String(v).toLowerCase()] : [c, v])),
+      ),
+      [0, 'EOF'],
+    ])
+    const rec = new DxfParser().parseSync(text).acdsData!.records[0]
+    expect(rec.groups[rec.groups.length - 1]).toEqual({
+      code: 310,
+      value: '414349532042696e617279',
+    })
+  })
+})

@@ -190,7 +190,10 @@ function run<T>(
   }
 }
 
-const Baseline = loadBaseline(baselineVersion)
+const baselineDir = opt('baseline-dir', '')
+const Baseline = baselineDir
+  ? createRequire(join(resolve(baselineDir), 'index.cjs'))(resolve(baselineDir))
+  : loadBaseline(baselineVersion)
 const files = collect(resolve(input))
 const total = {
   files: 0,
