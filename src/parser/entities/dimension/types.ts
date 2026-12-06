@@ -86,6 +86,13 @@ export interface DimensionEntityCommon
    * When both groups have it, the `AcDbAlignedDimension` value is kept.
    */
   insertionPoint?: Point3D
+  /**
+   * Group code `52`: oblique angle of the extension lines. Read from
+   * `AcDbAlignedDimension` and, for writers that put it there, from the common
+   * `AcDbDimension` group. When both have it, the `AcDbAlignedDimension`
+   * value is kept.
+   */
+  obliqueAngle?: number
 }
 
 /**
@@ -114,11 +121,6 @@ export interface AlignedDimensionEntity extends DimensionEntityCommon {
   subDefinitionPoint2: Point3D
   /** Angle of rotated, horizontal, or vertical dimensions */
   rotationAngle?: number
-  /**
-   * Linear dimension types with an oblique angle have an optional group code `52`.
-   * When added to the rotation angle of the linear dimension (group code `50`),
-   * it gives the angle of the extension lines */
-  obliqueAngle?: number
 }
 
 /**

@@ -24,6 +24,8 @@ export interface Ole2FrameEntity extends CommonDxfEntity {
   oleObjectType?: number
   /** Tile mode descriptor, code 72 (0 = model space, 1 = paper space) */
   tileMode?: number
+  /** 73: OLE object quality (0 = monochrome, 1 = low graphics, 2 = high graphics). */
+  oleQuality?: number
   /** Binary data, all code 310 chunks concatenated into one hex string */
   binaryData?: string
   /** End of OLE data marker, code 1 (the string "OLE") */

@@ -52,7 +52,7 @@ interface ParsedDxf {
 | `tables`         | `TABLES`              | Only the tables listed above are parsed. Each `DxfTable` holds its entries (keyed by entry name). |
 | `blocks`         | `BLOCKS`              | Keyed by block name. Each `DxfBlock` carries its own `entities` array, parsed with the same entity parsers as the `ENTITIES` section. |
 | `entities`       | `ENTITIES`            | Model/paper space entities in file order. Narrow by `type` (see below). |
-| `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`, `ACDBDICTIONARYWDFLT`, `XRECORD`, `SCALE`, `DICTIONARYVAR`, `WIPEOUTVARIABLES`, `RASTERVARIABLES`, `SORTENTSTABLE`). Any other object type (e.g. `VISUALSTYLE`, `MATERIAL`, `TABLESTYLE`, `CELLSTYLEMAP`, `ACDBPLACEHOLDER`) is kept with the common object fields only (`name`, `handle`, `ownerObjectId`, `extensions`); see 3.7. |
+| `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`, `ACDBDICTIONARYWDFLT`, `XRECORD`, `SCALE`, `DICTIONARYVAR`, `WIPEOUTVARIABLES`, `RASTERVARIABLES`, `SORTENTSTABLE`). Any other object type (e.g. `VISUALSTYLE`, `MATERIAL`, `TABLESTYLE`, `CELLSTYLEMAP`, `ACDBPLACEHOLDER`) is kept with the common object fields and its other groups raw in `groups`; see 3.13. |
 | `objects.byTree` | —                     | Declared in the type but currently always `undefined`. |
 | `thumbnailImage` | `THUMBNAILIMAGE`      | Present only when the section exists (usually BMP data). |
 | `acdsData`       | `ACDSDATA`            | R2013+. Present only when the section exists (before this, the section was silently skipped). Raw, see below. |
@@ -680,6 +680,7 @@ the parser does not copy it into `transparency`.
 | `lowerRightCorner` | `Point3D?` | 11/21/31 | — | Lower-right corner (WCS) |
 | `oleObjectType` | `number?` | 71 | — | 1 = Link, 2 = Embedded, 3 = Static |
 | `tileMode` | `number?` | 72 | — | 0 = model space, 1 = paper space |
+| `oleQuality` | `number?` | 73 | — | OLE object quality: 0 = monochrome, 1 = low graphics, 2 = high graphics (written by AutoCAD, not in the reference table) |
 | `binaryDataLength` | `number?` | 90 | — | Length of binary data (bytes) |
 | `binaryData` | `string?` | 310 | — | All 310 chunks concatenated into one hex string |
 | `endMarker` | `string?` | 1 | — | End-of-data marker, the string `OLE` |
@@ -693,7 +694,7 @@ fields. Values are stored as read; nothing is interpreted.
 | --- | --- | --- | --- | --- |
 | `XRECORD` | `subclassMarker` | `'AcDbXrecord'` | 100 | |
 | `XRECORD` | `cloneFlag` | `number?` | 280 | Duplicate record cloning flag (optional in the file) |
-| `XRECORD` | `data` | `ScannerGroup[]` | 1-369 (except 5, 105) | All data groups in file order as `{ code, value }` |
+| `XRECORD` | `data` | `ScannerGroup[]` | any except 0 and 1001+ | All data groups after `280` (or after `100 AcDbXrecord` when 280 is absent) in file order as `{ code, value }`, up to the end of the record or the start of xdata (`1001`). Codes outside the reference range 1-369 (e.g. 420/430/440 in layer override XRECORDs) are kept too |
 | `ACDBDICTIONARYWDFLT` | (all `DICTIONARY` fields) | | | `subclassMarker` stays `'AcDbDictionary'` (first 100) |
 | `ACDBDICTIONARYWDFLT` | `defaultObjectHardId` | `string?` | 340 | Default object |
 | `SCALE` | `subclassMarker` | `'AcDbScale'` | 100 | |
@@ -716,9 +717,19 @@ fields. Values are stored as read; nothing is interpreted.
 | `SORTENTSTABLE` | `blockRecordSoftId` | `string?` | 330 (after 100) | Owning block record |
 | `SORTENTSTABLE` | `entries` | `{ entityId: string; sortHandle?: string }[]?` | 331 / 5 | Pairs in file order; the repeated `5` is the sort handle, not the object handle |
 
-Object types without a dedicated parser keep only `name`, `handle` (5),
-`ownerObjectId` (first 330) and `extensions` (102 groups); their other groups
-are skipped.
+| `DICTIONARY` | `entries` | `{ name: string; objectSoftId?: string; objectHardId?: string }[]` | 3 + 350 / 360 | One item per entry in file order: `name` is group 3, followed by `objectSoftId` (350) or `objectHardId` (360) |
+| `DICTIONARY` | `recordCloneFlag` / `isHardOwned` | `number?` / `boolean?` | 281 / 280 | |
+
+All objects and all table entries also carry `xdata` (`XData[]`, group
+`1001` and after) when the file has it, e.g. LAYOUT `ACAD_PSEXT` /
+`AcadAnnoAV`, BLOCK_RECORD `ACAD`.
+
+Object types without a dedicated parser (e.g.
+`ACDB_TEXTOBJECTCONTEXTDATA_CLASS` and the other `ACDB_*OBJECTCONTEXTDATA_CLASS`,
+`VISUALSTYLE`, `MATERIAL`) keep `name`, `handle` (5), `ownerObjectId` (first
+330), `extensions` (102 groups) and `xdata`, and every other group in
+`groups`: `{ code, value }[]` in file order, including their `100` subclass
+markers. Point coordinates stay separate groups (10, 20, 30, ...).
 
 ## 4. Behaviour notes
 
@@ -755,6 +766,22 @@ are skipped.
   longer than 255 characters) is appended to it. `data` keeps its old value
   (group 3 chunks before the first group 1, plus the first group 1); read
   `dataLines` for the whole data.
+- **`frozenLayerHardIds` (VIEWPORT).** `string[]`, group `341` (repeated).
+  Some writers (ODA TD_AUDIT, AC1015) write frozen layer handles with 341
+  instead of the reference code 331. They are kept as written here and are
+  not merged into `frozenLayerIds` (331).
+- **`obliqueAngle` (DIMENSION).** Group `52`, read from `AcDbAlignedDimension`
+  and also from the common `AcDbDimension` group (same rule as
+  `insertionPoint` below: the `AcDbAlignedDimension` value is kept when both
+  have it).
+- **`hasStartWidth` / `hasEndWidth` (VERTEX).** `true` only when group `40` /
+  `41` was written. `startWidth` / `endWidth` still default to `0`, so these
+  flags tell a written `0` from "not written, use the POLYLINE default width".
+- **MULTILEADER leader line overrides.** Each `leaderSections[].leaderLines[]`
+  item (`LEADER_LINE{`) also has `leaderLineType` (170), `leaderLineColor`
+  (92), `leaderLineTypeId` (340), `leaderLineWeight` (171), `arrowheadSize`
+  (40), `arrowheadId` (341) and `propertyOverrideFlag` (93) when written. Same
+  names as the entity-level fields; these apply to that line only.
 - **`insertionPoint` (DIMENSION, ARC_DIMENSION).** `Point3D`, optional, group
   codes `12/22/32`: insertion point for clones of a dimension (Baseline and
   Continue), in OCS. It was read only inside `AcDbAlignedDimension`; it is now

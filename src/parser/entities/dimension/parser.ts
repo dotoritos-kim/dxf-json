@@ -71,6 +71,16 @@ export const CommonDimensionSnippets: DXFParserSnippet[] = [
     },
   },
   {
+    // 52: oblique angle of extension lines. Same rule as 12 above: some
+    // writers put it in the common AcDbDimension group; a value read from
+    // AcDbAlignedDimension is never replaced by this one.
+    code: 52,
+    name: 'obliqueAngle',
+    parser(curr, _, entity) {
+      return entity.obliqueAngle ?? curr.value
+    },
+  },
+  {
     code: 11,
     name: 'textPoint',
     parser: PointParser,

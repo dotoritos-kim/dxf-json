@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest'
+import { DxfParser } from './DxfParser.ts'
+
+const parse = (slashed: string) =>
+  new DxfParser().parseSync(slashed.split('/').join('\n') + '\n') as any
+
+describe('XRECORD data beyond codes 1-369', () => {
+  it('keeps 420 groups of layer override XRECORDs and reads to the end', () => {
+    const d = parse(
+      '0/SECTION/2/OBJECTS/0/XRECORD/5/2FC/330/2FB/100/AcDbXrecord/280/1/' +
+        '102/{ADSK_LYR_COLOR_OVERRIDE/335/2F0/420/-1023410173/102/}/' +
+        '102/{ADSK_LYR_COLOR_OVERRIDE/335/2F8/420/-1023410170/102/}/' +
+        '1001/APP/1000/x/0/ENDSEC/0/EOF',
+    )
+    const x = d.objects.byName.XRECORD[0]
+    expect(x.data).toEqual([
+      { code: 102, value: '{ADSK_LYR_COLOR_OVERRIDE' },
+      { code: 335, value: '2F0' },
+      { code: 420, value: -1023410173 },
+      { code: 102, value: '}' },
+      { code: 102, value: '{ADSK_LYR_COLOR_OVERRIDE' },
+      { code: 335, value: '2F8' },
+      { code: 420, value: -1023410170 },
+      { code: 102, value: '}' },
+    ])
+    expect(x.xdata).toEqual([{ appName: 'APP', value: ['x'] }])
+  })
+})
+
+describe('xdata on objects and table entries', () => {
+  it('LAYOUT keeps ACAD_PSEXT / AcadAnnoAV xdata', () => {
+    const d = parse(
+      '0/SECTION/2/OBJECTS/0/LAYOUT/5/LA1/330/1A/100/AcDbPlotSettings/1//' +
+        '100/AcDbLayout/1/L1/70/1/71/1/330/D6/' +
+        '1001/ACAD_PSEXT/1000/None/1001/AcadAnnoAV/1070/1/0/ENDSEC/0/EOF',
+    )
+    const l = d.objects.byName.LAYOUT[0]
+    expect(l.paperSpaceTableId).toBe('D6')
+    expect(l.xdata).toEqual([
+      { appName: 'ACAD_PSEXT', value: ['None'] },
+      { appName: 'AcadAnnoAV', value: [1] },
+    ])
+  })
+
+  it('BLOCK_RECORD keeps xdata', () => {
+    const d = parse(
+      '0/SECTION/2/TABLES/0/TABLE/2/BLOCK_RECORD/5/1/70/1/0/BLOCK_RECORD/5/1F/' +
+        '100/AcDbSymbolTableRecord/100/AcDbBlockTableRecord/2/*Model_Space/340/22/' +
+        '1001/ACAD/1000/DesignCenter Data/0/ENDTAB/0/ENDSEC/0/EOF',
+    )
+    expect(d.tables.BLOCK_RECORD.entries[0].xdata).toEqual([
+      { appName: 'ACAD', value: ['DesignCenter Data'] },
+    ])
+  })
+})
+
+describe('objects without a dedicated parser keep raw groups', () => {
+  it('ACDB_TEXTOBJECTCONTEXTDATA_CLASS', () => {
+    const d = parse(
+      '0/SECTION/2/OBJECTS/0/ACDB_TEXTOBJECTCONTEXTDATA_CLASS/5/3A0/' +
+        '102/{ACAD_REACTORS/330/39F/102/}/330/39F/100/AcDbObjectContextData/70/4/290/1/' +
+        '100/AcDbAnnotScaleObjectContextData/340/2B5/70/0/50/0/10/1/20/2/' +
+        '1001/AcadAnno/1070/1/0/ENDSEC/0/EOF',
+    )
+    const o = d.objects.byName.ACDB_TEXTOBJECTCONTEXTDATA_CLASS[0]
+    expect(o.handle).toBe('3A0')
+    expect(o.ownerObjectId).toBe('39F')
+    expect(o.groups).toEqual([
+      { code: 100, value: 'AcDbObjectContextData' },
+      { code: 70, value: 4 },
+      { code: 290, value: true },
+      { code: 100, value: 'AcDbAnnotScaleObjectContextData' },
+      { code: 340, value: '2B5' },
+      { code: 70, value: 0 },
+      { code: 50, value: 0 },
+      { code: 10, value: 1 },
+      { code: 20, value: 2 },
+    ])
+    expect(o.xdata).toEqual([{ appName: 'AcadAnno', value: [1] }])
+  })
+
+  it('objects with a dedicated parser get no groups field', () => {
+    const d = parse(
+      '0/SECTION/2/OBJECTS/0/DICTIONARY/5/C/330/0/100/AcDbDictionary/281/1/3/K/350/D/0/ENDSEC/0/EOF',
+    )
+    const dict = d.objects.byName.DICTIONARY[0]
+    expect(dict.groups).toBeUndefined()
+    expect(dict.entries).toEqual([{ name: 'K', objectSoftId: 'D' }])
+  })
+})
+
+describe('VERTEX tells written widths from defaults', () => {
+  it('hasStartWidth / hasEndWidth only when 40 / 41 were written', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/POLYLINE/5/A1/8/0/66/1/40/2/41/3/' +
+        '0/VERTEX/5/A2/8/0/10/0/20/0/30/0/' +
+        '0/VERTEX/5/A3/8/0/10/5/20/0/30/0/40/0/' +
+        '0/SEQEND/5/A4/8/0/0/ENDSEC/0/EOF',
+    )
+    const [v1, v2] = d.entities[0].vertices
+    expect([v1.startWidth, v1.endWidth]).toEqual([0, 0])
+    expect(v1.hasStartWidth).toBeUndefined()
+    expect(v1.hasEndWidth).toBeUndefined()
+    expect(v2.startWidth).toBe(0)
+    expect(v2.hasStartWidth).toBe(true)
+    expect(v2.hasEndWidth).toBeUndefined()
+  })
+})
+
+describe('MULTILEADER LEADER_LINE overrides', () => {
+  it('reads 170/92/340/171/40/341/93 inside LEADER_LINE{', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/MULTILEADER/5/M1/100/AcDbEntity/8/0/100/AcDbMLeader/270/2/' +
+        '300/CONTEXT_DATA{/40/1/10/5/20/5/30/0/41/2.5/140/1/145/1/290/0/296/0/' +
+        '302/LEADER{/290/1/291/1/10/5/20/5/30/0/11/1/21/0/31/0/90/0/40/1/' +
+        '304/LEADER_LINE{/10/0/20/0/30/0/10/4/20/4/30/0/91/0/' +
+        '170/1/92/-1056964608/340/LT1/171/-2/40/0.5/341/AH1/93/7/305/}/' +
+        '271/0/303/}/301/}/340/MS/0/ENDSEC/0/EOF',
+    )
+    const line = d.entities[0].contextData?.leaders?.[0]?.leaderLines?.[0] ??
+      d.entities[0].leaderSections?.[0]?.leaderLines?.[0]
+    expect(line).toMatchObject({
+      vertices: [{ x: 0, y: 0, z: 0 }, { x: 4, y: 4, z: 0 }],
+      leaderLineIndex: 0,
+      leaderLineType: 1,
+      leaderLineColor: -1056964608,
+      leaderLineTypeId: 'LT1',
+      leaderLineWeight: -2,
+      arrowheadSize: 0.5,
+      arrowheadId: 'AH1',
+      propertyOverrideFlag: 7,
+    })
+  })
+})
+
+describe('OLE2FRAME 73', () => {
+  it('reads oleQuality', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/OLE2FRAME/5/B2/100/AcDbEntity/8/0/100/AcDbOle2Frame/' +
+        '70/2/3/X/10/1/20/2/30/0/11/3/21/0/31/0/71/2/72/0/73/2/90/4/310/0A0B0C0D/1/OLE/0/ENDSEC/0/EOF',
+    )
+    expect(d.entities[0].oleQuality).toBe(2)
+    expect(d.entities[0].tileMode).toBe(0)
+  })
+})
+
+describe('DIMENSION 52 in the common group', () => {
+  it('reads obliqueAngle from AcDbDimension', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/DIMENSION/5/D1/100/AcDbEntity/8/0/100/AcDbDimension/2/*D1/' +
+        '10/1/20/2/30/0/11/3/21/4/31/0/70/0/52/30/3/Standard/0/ENDSEC/0/EOF',
+    )
+    expect(d.entities[0].obliqueAngle).toBe(30)
+  })
+
+  it('AcDbAlignedDimension value is kept when both groups have 52', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/DIMENSION/5/D2/100/AcDbEntity/8/0/100/AcDbDimension/2/*D2/' +
+        '10/1/20/2/30/0/11/3/21/4/31/0/70/0/52/30/3/Standard/' +
+        '100/AcDbAlignedDimension/13/0/23/0/33/0/14/10/24/0/34/0/52/45/0/ENDSEC/0/EOF',
+    )
+    expect(d.entities[0].obliqueAngle).toBe(45)
+  })
+})
+
+describe('VIEWPORT 341', () => {
+  it('keeps 341 frozen layer handles raw in frozenLayerHardIds', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/VIEWPORT/5/V1/100/AcDbEntity/67/1/8/0/100/AcDbViewport/' +
+        '10/5/20/5/30/0/40/10/41/8/68/2/69/2/72/1000/341/C1/341/C2/90/65536/340/B2/0/ENDSEC/0/EOF',
+    )
+    const vp = d.entities[0]
+    expect(vp.frozenLayerHardIds).toEqual(['C1', 'C2'])
+    expect(vp.frozenLayerIds).toBeUndefined()
+    expect(vp.statusBitFlags).toBe(65536)
+    expect(vp.clippingBoundaryId).toBe('B2')
+  })
+})
+
+describe('DIMENSION 52 before AcDbAlignedDimension (cadview repro)', () => {
+  it('reads obliqueAngle -90', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/DIMENSION/5/D1/100/AcDbEntity/8/0/100/AcDbDimension/2/*D1/' +
+        '10/1/20/2/30/0/11/3/21/4/31/0/70/32/42/10/52/-90.0/3/STD/' +
+        '100/AcDbAlignedDimension/13/0/23/0/33/0/14/10/24/0/34/0/50/0/0/ENDSEC/0/EOF',
+    )
+    expect(d.entities[0].obliqueAngle).toBe(-90)
+    expect(d.entities[0].styleName).toBe('STD')
+  })
+})

@@ -496,6 +496,21 @@ export interface MultiLeaderLeaderLine {
    * 11/21/31 = break start point, 12/22/32 = break end point.
    */
   breaks?: MultiLeaderBreak[]
+
+  /** Leader Line group code 170: leader type of this line (0 = invisible, 1 = straight, 2 = spline). */
+  leaderLineType?: number
+  /** Leader Line group code 92: line color (raw color value) of this line. */
+  leaderLineColor?: number
+  /** Leader Line group code 340: line type ID (handle) of this line. */
+  leaderLineTypeId?: string
+  /** Leader Line group code 171: line weight of this line. */
+  leaderLineWeight?: number
+  /** Leader Line group code 40: arrowhead size of this line. */
+  arrowheadSize?: number
+  /** Leader Line group code 341: arrowhead block ID (handle) of this line. */
+  arrowheadId?: string
+  /** Leader Line group code 93: override flags of this line. */
+  propertyOverrideFlag?: number
 }
 
 export interface MultiLeaderBreak {

@@ -148,6 +148,15 @@ const ViewportParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   {
+    // 341 (repeated): frozen layer handles as some writers (ODA TD_AUDIT,
+    // AC1015) write them instead of the reference code 331. Kept raw and
+    // separate from `frozenLayerIds`; not interpreted.
+    code: 341,
+    name: 'frozenLayerHardIds',
+    isMultiple: true,
+    parser: Identity,
+  },
+  {
     code: 72,
     name: 'circleZoomPercent',
     parser: Identity,
