@@ -624,6 +624,29 @@ existing ones (`name`, `standardFlag`, `colorIndex`, `lineType`, `isPlotting`,
 Layer transparency is normally stored as xdata `AcCmTransparency` (1071);
 the parser does not copy it into `transparency`.
 
+### 3.7 LAYOUT (object)
+
+`objects.byName.LAYOUT[]`. Fields of AcDbPlotSettings (see PLOTSETTINGS, e.g. `shadePlotId` 333) plus AcDbLayout:
+
+| Field | Type | Code | Description |
+| --- | --- | --- | --- |
+| `layoutName` | `string` | 1 | Layout name (inside AcDbLayout). |
+| `controlFlag` | `number` | 70 | Layout flags. |
+| `tabOrder` | `number` | 71 | Tab order. |
+| `minLimit` / `maxLimit` | `Point2D` | 10/20, 11/21 | Limits. |
+| `insertionPoint` | `Point3D` | 12/22/32 | Insertion base point. |
+| `minExtent` / `maxExtent` | `Point3D` | 14/24/34, 15/25/35 | Extents. |
+| `elevation` | `number` | 146 | Elevation. |
+| `ucsOrigin` / `ucsXAxis` / `ucsYAxis` | `Point3D` | 13/23/33, 16/26/36, 17/27/37 | UCS. |
+| `orthographicType` | `number` | 76 | Orthographic UCS type. |
+| `ownerObjectId` | `string?` | 330 | Owner (the 330 before any subclass marker). |
+| `paperSpaceTableId` | `string?` | 330 | Paper space block record (the 330 inside AcDbLayout). |
+| `viewportId` | `string?` | 331 | Last active viewport. |
+| `namedUcsId` | `string?` | 345 | Named UCS (UCS table record). |
+| `orthographicUcsId` | `string?` | 346 | Base orthographic UCS. |
+
+- The two 330 groups are told apart by position (the subclass they sit in), not by order. Files that write only the AcDbLayout 330 (dxflib/QCAD) get `paperSpaceTableId` and no `ownerObjectId`. A repeated 330 in the same place keeps its first value.
+
 ## 4. Behaviour notes
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows

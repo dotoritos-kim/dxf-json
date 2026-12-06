@@ -23,11 +23,6 @@ export const LayoutSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   {
-    code: 330,
-    name: 'paperSpaceTableId',
-    parser: Identity,
-  },
-  {
     code: 76,
     name: 'orthographicType',
     parser: Identity,
@@ -98,4 +93,22 @@ export const LayoutSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   ...PlotSettingsSnippets,
+  // 330 appears twice in a LAYOUT: the owner (common object data, before any
+  // subclass marker) and the paper space block record (inside AcDbLayout).
+  // Decide by position, i.e. by the subclass the group sits in, not by
+  // occurrence order: dxflib/QCAD write only the AcDbLayout 330.
+  // The first value of each wins, same as other repeated groups.
+  {
+    code: 330,
+    isMultiple: true,
+    parser(curr, _scanner, target) {
+      const field =
+        target.subclassMarker === 'AcDbLayout'
+          ? 'paperSpaceTableId'
+          : 'ownerObjectId'
+      if (!Object.prototype.hasOwnProperty.call(target, field)) {
+        target[field] = curr.value
+      }
+    },
+  },
 ]
