@@ -51,9 +51,16 @@ But Node16 is already deprecated, and to maintain the open source society health
 
 ## Features
 
-- Synchronous parsing, asynchronous parsing, and url fetch are possible.
+- Synchronous parsing (`parseSync`, `parseBuffer`), stream parsing
+  (`parseStream`, `DxfStreamParser`) and url fetch (`parseFromUrl`).
+- ASCII and binary DXF (`parseBuffer`, `parseFromUrl`, `parseStream`,
+  `DxfStreamParser`).
+- Works in Node.js, browsers and web workers. No Node `Buffer` is required.
 - Support both ESM and CJS
 - Support TypeScript
+- The parser only reads the file; it does not draw, fix or convert anything.
+  Every record is read to its end, so groups after an unknown or repeated
+  group code are not lost (see [Parsing Notes](#parsing-notes)).
 
 > [!NOTE]
 > We support standard specification of dxf and AutoCAD features only. We're trying our best to support universal dxf files, but we don't support 3rd party specification.
@@ -99,11 +106,11 @@ Based on [AutoCAD 2024 DXF Reference](https://help.autodesk.com/view/OARX/2024/E
   - [x] LINE
   - [x] LWPOLYLINE
   - [x] MESH
-  - [x] MLEADER
   - [x] MLINE
   - [x] MTEXT
+  - [x] MULTILEADER
   - [ ] OLEFRAME
-  - [ ] OLE2FRAME
+  - [x] OLE2FRAME
   - [x] POINT
   - [x] POLYLINE
   - [x] RAY
@@ -115,7 +122,7 @@ Based on [AutoCAD 2024 DXF Reference](https://help.autodesk.com/view/OARX/2024/E
   - [x] SPLINE
   - [x] SUN
   - [x] SURFACE (also EXTRUDEDSURFACE, LOFTEDSURFACE, NURBSURFACE, PLANESURFACE, REVOLVEDSURFACE, SWEPTSURFACE)
-  - [x] TABLE
+  - [x] TABLE (`ACAD_TABLE`)
   - [x] TEXT
   - [x] TOLERANCE
   - [x] TRACE
@@ -124,47 +131,40 @@ Based on [AutoCAD 2024 DXF Reference](https://help.autodesk.com/view/OARX/2024/E
   - [x] VIEWPORT
   - [x] WIPEOUT
   - [x] XLINE
-- [ ] OBJECTS Section
-  - [ ] DATATABLE
+- [x] OBJECTS Section (objects without a dedicated parser are kept with their raw `groups`)
+  - [x] ACDBDICTIONARYWDFLT
   - [x] DICTIONARY
-  - [ ] DICTIONARYVAR
+  - [x] DICTIONARYVAR
   - [x] DIMASSOC
-  - [ ] FIELD
-  - [ ] GEODATA
   - [x] GROUP
-  - [ ] IDBUFFER
   - [x] IMAGEDEF
-  - [ ] IMAGEDEF_REACTOR
   - [x] LAYER_FILTER
   - [x] LAYER_INDEX
   - [x] LAYOUT
-  - [ ] LIGHTLIST
-  - [ ] MATERIAL
   - [x] MLEADERSTYLE
   - [x] MLINESTYLE
-  - [ ] OBJECT_PTR
   - [x] PLOTSETTINGS
-  - [ ] RASTERVARIABLES
-  - [ ] RENDER
-  - [ ] SECTION
-  - [ ] SORTENSTABLE
+  - [x] RASTERVARIABLES
+  - [x] SCALE
+  - [x] SORTENTSTABLE
   - [x] SPATIAL_FILTER
-  - [ ] SPATIAL_INDEX
-  - [ ] SUNSTUDY
-  - [ ] TABLESTYLE
-  - [ ] UNDERLAYDEFINITION
-  - [ ] VBA_PROJECT
-  - [ ] VISUALSTYLE
-  - [ ] WIPEOUTVARIABLES
+  - [x] WIPEOUTVARIABLES
   - [x] XRECORD
+  - Raw `groups` only: DATATABLE, FIELD, GEODATA, IDBUFFER, IMAGEDEF_REACTOR, LIGHTLIST, MATERIAL, OBJECT_PTR, RENDER, SECTION, SPATIAL_INDEX, SUNSTUDY, TABLESTYLE, UNDERLAYDEFINITION, VBA_PROJECT, VISUALSTYLE, `ACDB_*OBJECTCONTEXTDATA_CLASS`, ...
 - [x] THUMBNAILIMAGE Section
+- [x] ACDSDATA Section (raw, `acdsData`)
+
+An entity type without a parser is skipped with a `console.warn`.
 
 </details>
 
 > [!NOTE]
-> See [docs/return-types.md](docs/return-types.md) for the returned TypeScript types (`ParsedDxf`, common entity fields, and field/group-code tables with real output examples for MLEADERSTYLE, SHAPE, SURFACE family, SEQEND, ACAD_TABLE and TRACE). For other types, check the source code [#1](https://github.com/dotoritos-kim/dxf-json/blob/main/src/parser/types.ts) and [#2](https://github.com/dotoritos-kim/dxf-json/blob/main/integration-test/src/types/import-test.ts)
+> See [docs/return-types.md](docs/return-types.md) for the returned TypeScript types (`ParsedDxf`, common entity fields, field/group-code tables for several entities and objects, and behaviour notes). For other types, check the source code [#1](https://github.com/dotoritos-kim/dxf-json/blob/main/src/parser/types.ts) and [#2](https://github.com/dotoritos-kim/dxf-json/blob/main/integration-test/src/types/import-test.ts)
 
 ## Parsing Options
+
+`DxfParser` options: `encoding` (default `'utf-8'`, used for bytes input),
+`encodingFailureFatal` (default `false`) and `thumbnailImageFormat`.
 
 ### Thumbnail Image Format
 
@@ -184,17 +184,21 @@ const parser2 = new DxfParser({ thumbnailImageFormat: 'hex' })
 const result2 = parser2.parseSync(dxfContent)
 // result2.thumbnailImage.data is a hex string
 
-// Buffer format (Node.js Buffer object)
+// Buffer format (bytes)
 const parser3 = new DxfParser({ thumbnailImageFormat: 'buffer' })
 const result3 = parser3.parseSync(dxfContent)
-// result3.thumbnailImage.data is a Buffer
+// Node.js: result3.thumbnailImage.data is a Buffer
 // Save to file: fs.writeFileSync('thumbnail.bmp', result3.thumbnailImage.data)
 ```
 
 **Available formats:**
 - `'base64'` (default): Base64-encoded string, ideal for web applications
 - `'hex'`: Raw hexadecimal string from the DXF file
-- `'buffer'`: Node.js Buffer object for file operations
+- `'buffer'`: A Node.js `Buffer` when `Buffer` exists, otherwise a `Uint8Array`
+  with the same bytes (browsers, web workers)
+
+All three formats work without Node.js `Buffer`, so `'base64'` also works in
+browsers and web workers. The type of `data` is `string | Buffer | Uint8Array`.
 
 > [!NOTE]
 > The thumbnail image in DXF files is typically in BMP format.
@@ -203,8 +207,18 @@ const result3 = parser3.parseSync(dxfContent)
 
 ```ts
 const parser = new DxfParser()
-return parser.parseSync(buffer)
+return parser.parseSync(dxfText) // ASCII DXF as a string
 ```
+
+### `parseBuffer`
+
+```ts
+const parser = new DxfParser({ encoding: 'utf-8' })
+return parser.parseBuffer(new Uint8Array(bytes)) // ASCII or binary DXF
+```
+
+Binary DXF is detected from its sentinel. ASCII bytes are decoded with the
+`encoding` option.
 
 ### `parseStream`
 
@@ -228,6 +242,7 @@ Push chunks as they arrive and receive entities one by one. The final
 `dxf` is the same as `DxfParser.parseBuffer` returns for the same input.
 
 ```ts
+import fs from 'fs'
 import { DxfStreamParser } from 'dxf-json'
 
 const parser = new DxfStreamParser({ retainEntities: false })
@@ -243,6 +258,8 @@ const dxf = parser.end() // header, tables, blocks, objects (entities empty when
 //     await parser.parseReadableStream((await fetch(url)).body!)
 ```
 
+`write()` accepts `Uint8Array`, `ArrayBuffer` or `string` chunks.
+
 Options: `encoding`, `encodingFailureFatal`, `thumbnailImageFormat`,
 `retainEntities` (default `true`), `entityBatchGroups` (groups per entity batch,
 default `4096`).
@@ -253,26 +270,57 @@ default `4096`).
   buffered from that point and parsed exactly like `DxfParser`.
 - Binary DXF is accepted but buffered until `end()`.
 
-### `parseUrl`
+### `parseFromUrl`
 
 ```ts
 const parser = new DxfParser()
-return await parser.parseFromUrl(url, encoding, RequestInit)
+return await parser.parseFromUrl(url, requestInit) // requestInit is optional
 ```
+
+The response body is parsed with `parseBuffer` (ASCII or binary DXF). It
+throws when the response is not ok or the body is empty.
 
 ## Parsing Notes
 
+How records are read:
+
+- Every entity, table entry, object and class is read to the end of its
+  record (the next group code `0`).
+- A group code the parser does not know is skipped and the groups after it
+  are still parsed.
+- When a single-value group code appears twice in a record, the first value
+  is kept.
+- A `100` subclass marker the parser does not know is skipped together with
+  all its groups, up to the next known `100`, xdata (`1001`) or the end of
+  the record. This only applies to parsers that match `100` by value. Parsers
+  whose `100` snippet takes any value (e.g. `LINE`, which stores it in
+  `subclassMarker`) take the first `100` as is, read the groups after it into
+  their own fields, and treat a later `100` as a repeat, so the rest of that
+  record may be skipped.
+- `xdata` (group `1001` and after) is an array with one item per
+  application. Entities, table entries and objects all carry it.
+- Objects without a dedicated parser (e.g. `VISUALSTYLE`, `MATERIAL`) keep
+  the common object fields and every other group in `groups`
+  (`{ code, value }[]` in file order).
+- MULTILEADER: the `CONTEXT_DATA{` values are kept in `contextData` under
+  their own names. The flat fields on the entity keep their old meaning,
+  which mixes context and entity-level values. Read `contextData` for context
+  values.
+- ATTRIB / ATTDEF: for a multiline attribute, the MTEXT groups after
+  `101 Embedded Object` are kept in `embeddedMText`.
+- Entities without `100 AcDbEntity` (e.g. R12 files) are parsed the same way.
+
+See [docs/return-types.md](docs/return-types.md#4-behaviour-notes) for the full list.
+
 Behaviours kept for backward compatibility:
 
-- `isVisible` is the raw boolean of DXF group code 60. In DXF, `60 = 1` means
-  the entity is **invisible**, so `isVisible: true` actually means *hidden*.
-  When code 60 is not present the field is omitted (the entity is visible).
+- `isInvisible` is `true` when DXF group code 60 is `1` (the entity is hidden).
+  It is omitted when code 60 is not written (the entity is visible).
+- `isVisible` is **deprecated** (removed in v1.0). It is the raw boolean of
+  code 60, so `isVisible: true` actually means *hidden*. Use `isInvisible`.
 - Entities/blocks without a handle (code 5, e.g. R12 files) get a generated
   **numeric** handle (`0`, `1`, `2`, ...) from a counter shared by the process,
   not a hex string.
-- When an entity or object contains a group code the parser does not know,
-  parsing of that entity stops at that code; the remaining groups of that
-  entity are skipped, but the following entities are parsed normally.
 
 Malformed input that is tolerated:
 
@@ -291,8 +339,6 @@ Numeric precision:
 - 64-bit integer codes (160-169) are `number`, so values above 2^53 are rounded.
   This is a known limit; changing it would change the return type.
 - Handles stay hex strings and are never rounded.
-- `DxfStreamParser` returns the same full result as `DxfParser` and parses
-  ASCII DXF incrementally (see above).
 
 See [docs/return-types.md](docs/return-types.md#5-numeric-precision) for details.
 

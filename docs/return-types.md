@@ -1,7 +1,8 @@
 # Return types
 
 This page documents the objects returned by `DxfParser.parseSync()` /
-`parseStream()` / `parseFromUrl()`. Everything here is read from the source
+`parseBuffer()` / `parseStream()` / `parseFromUrl()` and by
+`DxfStreamParser.end()` (all give the same result for the same input). Everything here is read from the source
 (`src/parser/types.ts`, `src/parser/**/types.ts` and the parsers that set
 defaults). JSON examples are real parser output produced by running
 `DxfParser.parseSync()` on the test fixtures in this repository
@@ -40,7 +41,7 @@ interface ParsedDxf {
     byName: Record<string, CommonDXFObject[]>
     byTree?: CommonDXFObject
   }
-  thumbnailImage?: { size: number; data: string | Buffer }
+  thumbnailImage?: { size: number; data: string | Buffer | Uint8Array }
   acdsData?: AcdsData
 }
 ```
@@ -49,12 +50,12 @@ interface ParsedDxf {
 | ---------------- | --------------------- | ----- |
 | `header`         | `HEADER`              | Header variables keyed by name without `$` (see `src/types/dxfHeader.ts`). `{}` when the section is missing. |
 | `classes`        | `CLASSES`             | One `DxfClass` per `0 CLASS`. |
-| `tables`         | `TABLES`              | Only the tables listed above are parsed. Each `DxfTable` holds its entries (keyed by entry name). |
+| `tables`         | `TABLES`              | Keyed by table name. APPID, BLOCK_RECORD, DIMSTYLE, LAYER, LTYPE, STYLE, UCS, VIEW and VPORT are parsed and all nine are declared in the type. Each `DxfTable` holds its records in `entries`. Any other table name still appears as a key (`{ name, entries: [] }`), but its records are not parsed. |
 | `blocks`         | `BLOCKS`              | Keyed by block name. Each `DxfBlock` carries its own `entities` array, parsed with the same entity parsers as the `ENTITIES` section. |
 | `entities`       | `ENTITIES`            | Model/paper space entities in file order. Narrow by `type` (see below). |
 | `objects.byName` | `OBJECTS`             | Parsed objects grouped by object name (`DICTIONARY`, `LAYOUT`, `MLEADERSTYLE`, `MLINESTYLE`, `GROUP`, `IMAGEDEF`, `PLOTSETTINGS`, `SPATIAL_FILTER`, `LAYER_FILTER`, `LAYER_INDEX`, `DIMASSOC`, `ACDBDICTIONARYWDFLT`, `XRECORD`, `SCALE`, `DICTIONARYVAR`, `WIPEOUTVARIABLES`, `RASTERVARIABLES`, `SORTENTSTABLE`). Any other object type (e.g. `VISUALSTYLE`, `MATERIAL`, `TABLESTYLE`, `CELLSTYLEMAP`, `ACDBPLACEHOLDER`) is kept with the common object fields and its other groups raw in `groups`; see 3.13. |
 | `objects.byTree` | —                     | Declared in the type but currently always `undefined`. |
-| `thumbnailImage` | `THUMBNAILIMAGE`      | Present only when the section exists (usually BMP data). |
+| `thumbnailImage` | `THUMBNAILIMAGE`      | Present only when the section exists (usually BMP data). `data` depends on `thumbnailImageFormat`: `'base64'` (default) and `'hex'` give a string; `'buffer'` gives a Node `Buffer`, or a `Uint8Array` where `Buffer` does not exist (browsers, workers). No format needs `Buffer`. |
 | `acdsData`       | `ACDSDATA`            | R2013+. Present only when the section exists (before this, the section was silently skipped). Raw, see below. |
 
 `AcdsData` (`src/parser/acdsData/types.ts`) keeps the section as read; nothing
@@ -108,7 +109,7 @@ fixed string such as `'AcDbShape'`).
 
 Common object fields (`CommonDXFObject`, `src/parser/objects/types.ts`):
 `name` (object name, code 0), `handle` (5), `ownerObjectId` (330),
-`extensions` (102 groups, as above).
+`extensions` (102 groups, as above), `xdata` (as above).
 
 ## 3. Entity and object reference
 
@@ -716,7 +717,6 @@ fields. Values are stored as read; nothing is interpreted.
 | `SORTENTSTABLE` | `subclassMarker` | `'AcDbSortentsTable'` | 100 | |
 | `SORTENTSTABLE` | `blockRecordSoftId` | `string?` | 330 (after 100) | Owning block record |
 | `SORTENTSTABLE` | `entries` | `{ entityId: string; sortHandle?: string }[]?` | 331 / 5 | Pairs in file order; the repeated `5` is the sort handle, not the object handle |
-
 | `DICTIONARY` | `entries` | `{ name: string; objectSoftId?: string; objectHardId?: string }[]` | 3 + 350 / 360 | One item per entry in file order: `name` is group 3, followed by `objectSoftId` (350) or `objectHardId` (360) |
 | `DICTIONARY` | `recordCloneFlag` / `isHardOwned` | `number?` / `boolean?` | 281 / 280 | |
 
@@ -749,7 +749,7 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
   and the repeat is skipped. A `100` subclass marker the parser does not know
   (a custom subclass, an unknown DIMENSION subtype) is skipped together with
   all its groups, up to the next known `100`, xdata (`1001`) or the end of the
-  record, so its groups never land in fields of other subclasses. Before this, parsing of the record stopped at the
+  record, so its groups never land in fields of other subclasses. This only applies to parsers that match `100` by value; parsers whose `100` snippet accepts any value (e.g. `LINE`, stored in `subclassMarker`) keep the first `100`, read the groups after it into their own fields, and treat a later `100` as a repeat, which can skip the rest of the record. Before this, parsing of the record stopped at the
   first unknown or repeated code, so fields after it (for example a
   DIMENSION's `styleName`/`subDefinitionPoint1`, BLOCK_RECORD `insertionUnits`,
   DIMSTYLE `DIMTDEC`, trailing `xdata`) were missing. No field was renamed;
@@ -758,8 +758,12 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
   their own boundaries. A `101 Embedded Object` group (for example the MTEXT
   inside a multiline ATTRIB/ATTDEF) still ends the record's own fields, so the
   embedded groups are not mistaken for the parent's fields. ATTRIB and ATTDEF
-  keep those groups in `embeddedMText`; other entities skip them. `npm run compare:parse -- <file-or-folder>` compares
-  the output with the published package (default `dxf-json@0.19.0`).
+  keep those groups in `embeddedMText`; other entities skip them.
+- **Entities without `100 AcDbEntity`.** The common entity groups are read
+  the same way when the file has no `100 AcDbEntity` marker (R12 files).
+- **Objects without a dedicated parser** keep their other groups in `groups`
+  (see 3.13). Entity types without a parser are skipped with a
+  `console.warn`.
 - **`dataLines` (3DSOLID, BODY, REGION, SURFACE family).** New field,
   `string[]`. Every proprietary (ACIS) data line in file order: each group `1`
   starts a line and each following group `3` (continuation of a group 1
@@ -833,6 +837,20 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
   ACIS data is in `acdsData.records` (match `entityHandle` to the entity
   `handle`).
 - **`isVisible` is inverted.** See section 2: `true` means hidden. It is deprecated; read `isInvisible` instead.
+- **`DxfStreamParser` returns the full result.** It used to fill only scalar
+  HEADER variables (`entities`, `blocks`, `tables` were empty and point header
+  variables such as `$EXTMIN` were missing). It now parses ASCII DXF
+  incrementally with the same section parsers as `DxfParser.parseBuffer`, so its
+  `dxf` equals the `DxfParser` result, without keeping the whole file in memory.
+- **Comparing with an older version.** `npm run compare:parse --
+  <file-or-folder>` parses every `.dxf` file (folders recursively) with the
+  current source and with a baseline, both through `parseSync`, and reports
+  added, changed and removed paths and the entity count per type. Options:
+  `--baseline=<version>` (published `dxf-json` version, default `0.19.0`,
+  installed once into the OS temp folder), `--baseline-dir=<folder>` (use a
+  local package folder instead, loaded with `require`), `--examples=<n>`
+  (examples shown per difference, default `5`). This is a local tool, not
+  part of the test suite.
 
 ## 5. Numeric precision
 
@@ -862,8 +880,3 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
 - **Handles are strings.** Handles (codes 5, 105, 320-369, 390-399, 480-481,
   1005) stay as hex strings, so no precision is lost. Generated handles for
   entities without code 5 are numbers (see Readme "Parsing Notes").
-- **`DxfStreamParser` returns the full result.** It used to fill only scalar
-  HEADER variables (`entities`, `blocks`, `tables` were empty and point header
-  variables such as `$EXTMIN` were missing). It now parses ASCII DXF
-  incrementally with the same section parsers as `DxfParser.parseBuffer`, so its
-  `dxf` equals the `DxfParser` result, without keeping the whole file in memory.

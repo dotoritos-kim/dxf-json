@@ -12,6 +12,8 @@ import type { BoundaryPath } from './boundaryPath.ts'
 import type { HatchDefinitionLine } from './definitionLine.ts'
 
 interface HatchEntityBase extends CommonDxfEntity {
+  /** Group 77: pattern fill only, 1 = double (pattern lines doubled), 0 = not double */
+  isDouble?: number
   type: 'HATCH'
   subclassMarker: 'AcDbHatch'
   elevationPoint: Point3D
