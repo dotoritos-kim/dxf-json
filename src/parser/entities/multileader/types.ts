@@ -618,4 +618,70 @@ export interface MultiLeaderContextData {
   hasBlock?: boolean
   leaderSections?: MultiLeaderLeaderSection[]
   blockContent?: unknown
+  /** Content type (2 = MTEXT when text content 304 is read) */
+  contentType?: number
+  /** Group 11: normal direction */
+  normal?: Point3D
+  /** Group 12: text anchor point */
+  textAnchor?: Point3D
+  /** Group 13: text direction */
+  textDirection?: Point3D
+  /** Group 42: text rotation */
+  textRotation?: number
+  /** Group 43: text width */
+  textWidth?: number
+  /** Group 45: text line spacing factor */
+  textLineSpacingFactor?: number
+  /** Group 91: text background color */
+  textBackgroundColor?: number
+  /** Group 92: text background transparency */
+  textBackgroundTransparency?: number
+  /** Group 110: MLeader plane origin point */
+  planeOrigin?: Point3D
+  /** Group 111: MLeader plane X-axis direction */
+  planeXAxisDirection?: Point3D
+  /** Group 112: MLeader plane Y-axis direction */
+  planeYAxisDirection?: Point3D
+  /** Group 141: text background scale factor */
+  textBackgroundScaleFactor?: number
+  /** Group 142: text column width */
+  textColumnWidth?: number
+  /** Group 143: text column gutter width */
+  textColumnGutterWidth?: number
+  /** Group 144: text column height */
+  textColumnHeight?: number
+  /** Group 170: text line spacing style */
+  textLineSpacingStyle?: number
+  /** Group 171: text attachment */
+  textAttachment?: number
+  /** Group 172: text flow direction */
+  textFlowDirection?: number
+  /** Group 173: text column type */
+  textColumnType?: number
+  /** Group 174 in the context: text left attachment */
+  contextTextLeftAttachment?: number
+  /** Group 175 in the context: text right attachment */
+  contextTextRightAttachment?: number
+  /** Group 176 in the context: text alignment type */
+  contextTextAlignmentType?: number
+  /** Group 177 in the context: text attachment type */
+  contextTextAttachmentType?: number
+  /** Group 272 in the context: text bottom attachment */
+  contextTextBottomAttachment?: number
+  /** Group 273 in the context: text top attachment */
+  contextTextTopAttachment?: number
+  /** Group 291: text background color on */
+  textBackgroundColorOn?: boolean
+  /** Group 292: text fill on */
+  textFillOn?: boolean
+  /** Group 293: text use auto height */
+  textUseAutoHeight?: boolean
+  /** Group 294: text column flow reversed */
+  textColumnFlowReversed?: boolean
+  /** Group 295: text use word break */
+  textUseWordBreak?: boolean
+  /** Group 297: MLeader plane normal reversed */
+  planeNormalReversed?: boolean
+  /** Group 341: block content ID */
+  blockContentId?: string
 }

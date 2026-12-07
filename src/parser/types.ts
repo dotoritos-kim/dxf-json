@@ -10,6 +10,9 @@ import type { LTypeTableEntry } from './tables/ltype/types.ts'
 import type { StyleTableEntry } from './tables/style/types.ts'
 import type { VPortTableEntry } from './tables/vport/types.ts'
 import type { DxfTable } from './tables/types.ts'
+import type { AppIdTableEntry } from './tables/appId/types.ts'
+import type { UcsTableEntry } from './tables/ucs/types.ts'
+import type { ViewTableEntry } from './tables/view/types.ts'
 import type { AcdsData } from './acdsData/types.ts'
 
 export interface ParsedDxf {
@@ -24,6 +27,9 @@ export interface ParsedDxf {
     LAYER?: DxfTable<LayerTableEntry>
     LTYPE?: DxfTable<LTypeTableEntry>
     VPORT?: DxfTable<VPortTableEntry>
+    APPID?: DxfTable<AppIdTableEntry>
+    UCS?: DxfTable<UcsTableEntry>
+    VIEW?: DxfTable<ViewTableEntry>
   }
   objects: {
     byName: Record<string, CommonDXFObject[]>
@@ -31,7 +37,7 @@ export interface ParsedDxf {
   }
   thumbnailImage?: {
     size: number
-    data: string | Buffer
+    data: string | Buffer | Uint8Array
   }
   /** ACDSDATA section (R2013+), raw. Present only when the file has one. */
   acdsData?: AcdsData

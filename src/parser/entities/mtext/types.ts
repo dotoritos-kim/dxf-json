@@ -4,6 +4,8 @@ import type { CommonDxfEntity } from '../shared.ts'
 import type { MTextDrawingDirection } from './consts.ts'
 
 export interface MTextEntity extends CommonDxfEntity {
+  /** Default text style name ('STANDARD') filled by the parser; the group 7 value is in `styleName`. */
+  textStyle?: string
   type: 'MTEXT'
   subclassMarker: 'AcDbMText'
   insertionPoint: Point3D

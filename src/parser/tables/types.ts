@@ -1,3 +1,5 @@
+import type { XData } from '../shared/xdata/types.ts'
+
 export interface DxfTable<T extends CommonDxfTableEntry> {
   subclassMarker: 'AcDbSymbolTable'
   name: string
@@ -11,4 +13,6 @@ export interface DxfTable<T extends CommonDxfTableEntry> {
 export interface CommonDxfTableEntry {
   handle: string
   ownerObjectId: string
+  /** Extended data (group 1001 and following) at the end of the entry. */
+  xdata?: XData[]
 }

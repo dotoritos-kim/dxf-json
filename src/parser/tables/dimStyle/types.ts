@@ -1001,4 +1001,6 @@ export type DimStylesTableEntry = DimStyleVariables &
   CommonDxfTableEntry & {
     name: string
     subclassMarker: 'AcDbDimStyleTableRecord'
+    /** Group 70: standard flag values (bit-coded) */
+    standardFlag?: number
   }
