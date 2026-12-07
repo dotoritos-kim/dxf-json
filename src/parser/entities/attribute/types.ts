@@ -2,6 +2,12 @@ import type { Point3D } from '../../../types/shared.ts'
 import type { CommonDxfEntity } from '../shared.ts'
 
 export interface AttributeEntity extends CommonDxfEntity {
+  /** Legacy name of the attribute-group 71 (same value as `attributeType`) */
+  attachmentPoint?: number
+  /** Legacy name of the attribute-group 72 (same value as `unknown72`) */
+  drawingDirection?: number
+  /** Group 11 in the attribute group (after 71/72): second alignment point / direction, kept raw */
+  direction?: Point3D
   /**
    * Group 71 in the attribute group (after the lock position flag): attribute
    * type, 1 = single line, 2 = multiline ATTRIB, 4 = multiline ATTDEF.

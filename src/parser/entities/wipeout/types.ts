@@ -3,6 +3,8 @@ import type { ImageClippingBoundaryType } from '../image/consts.ts'
 import type { CommonDxfEntity } from '../shared.ts'
 
 export interface WipeoutEntity extends CommonDxfEntity {
+  /** Default contrast (50) filled by the parser under this misspelled name; the group 282 value is in `contrast`. */
+  constrast?: number
   type: 'WIPEOUT'
   subclassMarker: 'AcDbRasterImage'
   classVersion: number

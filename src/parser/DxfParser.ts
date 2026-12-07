@@ -18,7 +18,7 @@ export class DxfParserOptions {
   /** Thumbnail image format.
    * - 'base64': Base64-encoded string (default, ready for web display)
    * - 'hex': Raw hexadecimal string
-   * - 'buffer': Node.js Buffer object
+   * - 'buffer': Node.js Buffer object (a `Uint8Array` where `Buffer` does not exist, e.g. browsers)
    */
   thumbnailImageFormat: 'base64' | 'hex' | 'buffer' = 'base64'
 }
