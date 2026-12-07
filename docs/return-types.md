@@ -777,6 +777,18 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
 - **`hasStartWidth` / `hasEndWidth` (VERTEX).** `true` only when group `40` /
   `41` was written. `startWidth` / `endWidth` still default to `0`, so these
   flags tell a written `0` from "not written, use the POLYLINE default width".
+- **MULTILEADER `contextData`.** The values of `CONTEXT_DATA{` are also kept
+  in `contextData`, under their own names and with the first value of a
+  repeated code. The flat fields mix the two levels and keep their old
+  behaviour: context 41 and 44 share `textHeight` (44 is `textDefinedHeight`
+  in `contextData`), and the entity-level 92 / 42 / 343 replace the context
+  90 / 140 / 340 in `textColor` / `arrowheadSize` / `textStyleId`. Read
+  `contextData` for context values and the flat fields for entity-level
+  ones. `contextData.leaderSections` / `blockContent` are the same objects as
+  on the entity.
+- **MULTILEADER 92.** In `AcDbEntity` it is the proxy graphics byte count
+  (`proxyByte`); in `AcDbMLeader` it is the text color (`textColor`). Before
+  this, the `AcDbMLeader` 92 was stored in `proxyByte`.
 - **MULTILEADER groups that were skipped.** Entity level: `scaleFactor` (45),
   `extendLeaderToText` (295). `CONTEXT_DATA{`: `contextTextLeftAttachment`
   (174), `contextTextRightAttachment` (175), `contextTextAlignmentType` (176),
