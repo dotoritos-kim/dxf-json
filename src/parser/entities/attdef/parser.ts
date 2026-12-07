@@ -1,3 +1,4 @@
+import { EmbeddedMTextSnippet } from '../embeddedMText.ts'
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
   createRecordParser,
@@ -93,6 +94,8 @@ const AttDefEntityParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   ...TextEntityParserSnippets.slice(2),
+  // multiline attribute: MTEXT after `101 Embedded Object`
+  EmbeddedMTextSnippet,
 ]
 
 export class AttDefEntityParser {
