@@ -777,6 +777,16 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
 - **`hasStartWidth` / `hasEndWidth` (VERTEX).** `true` only when group `40` /
   `41` was written. `startWidth` / `endWidth` still default to `0`, so these
   flags tell a written `0` from "not written, use the POLYLINE default width".
+- **`attributeType` / `unknown72` (ATTRIB, ATTDEF).** In the attribute group
+  (`AcDbAttribute` / `AcDbAttributeDefinition`, after the lock position flag)
+  71 is the attribute type: 1 = single line, 2 = multiline ATTRIB, 4 =
+  multiline ATTDEF. 72 there is undocumented and kept raw as `unknown72`.
+  Before, that 71 went into the text generation flag (`textGenerationFlag` /
+  `generationFlag`) when the AcDbText group had no 71, so most attributes
+  got 1 and multiline ATTDEFs got 4 ("upside down"). The generation flag
+  now comes from the AcDbText group only (default 0). ATTRIB still copies
+  the attribute-group 71 / 72 to `attachmentPoint` / `drawingDirection`, as
+  before. ATTDEF `valign` (74) is now read where it was missed.
 - **`embeddedMText` (ATTRIB, ATTDEF).** For a multiline attribute, the
   groups after `101 Embedded Object` are its MTEXT. They are kept in
   `embeddedMText` with the MTEXT field names: `insertionPoint` (10),
