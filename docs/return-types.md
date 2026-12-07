@@ -777,6 +777,14 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
 - **`hasStartWidth` / `hasEndWidth` (VERTEX).** `true` only when group `40` /
   `41` was written. `startWidth` / `endWidth` still default to `0`, so these
   flags tell a written `0` from "not written, use the POLYLINE default width".
+- **MULTILEADER groups that were skipped.** Entity level: `scaleFactor` (45),
+  `extendLeaderToText` (295). `CONTEXT_DATA{`: `contextTextLeftAttachment`
+  (174), `contextTextRightAttachment` (175), `contextTextAlignmentType` (176),
+  `contextTextAttachmentType` (177), `contextTextBottomAttachment` (272),
+  `contextTextTopAttachment` (273); the `context` prefix keeps them apart from
+  the entity-level fields with the same meaning. `LEADER{`:
+  `leaderSections[].attachmentDirection` (271). With these, every group of
+  the MULTILEADER records in the test drawings is read.
 - **MULTILEADER leader line overrides.** Each `leaderSections[].leaderLines[]`
   item (`LEADER_LINE{`) also has `leaderLineType` (170), `leaderLineColor`
   (92), `leaderLineTypeId` (340), `leaderLineWeight` (171), `arrowheadSize`

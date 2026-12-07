@@ -427,6 +427,22 @@ export interface MultiLeaderEntity extends CommonDxfEntity {
    * Starts at code 302 = "LEADER{" and ends at code 303 = "}".
    */
   leaderSections?: MultiLeaderLeaderSection[]
+  /** Group code 45 (entity level): overall scale factor. */
+  scaleFactor?: number
+  /** Group code 295 (entity level): extend leader to text. */
+  extendLeaderToText?: boolean
+  /** CONTEXT_DATA group code 174: text left attachment of the context. */
+  contextTextLeftAttachment?: number
+  /** CONTEXT_DATA group code 175: text right attachment of the context. */
+  contextTextRightAttachment?: number
+  /** CONTEXT_DATA group code 176: text alignment type of the context. */
+  contextTextAlignmentType?: number
+  /** CONTEXT_DATA group code 177: text attachment type of the context. */
+  contextTextAttachmentType?: number
+  /** CONTEXT_DATA group code 272: text bottom attachment of the context. */
+  contextTextBottomAttachment?: number
+  /** CONTEXT_DATA group code 273: text top attachment of the context. */
+  contextTextTopAttachment?: number
 }
 
 export interface MultiLeaderLeaderSection {
@@ -440,6 +456,8 @@ export interface MultiLeaderLeaderSection {
    * 0 = false, 1 = true.
    */
   lastLeaderLinePointSet?: boolean
+  /** LEADER group code 271: attachment direction (0 = horizontal, 1 = vertical). */
+  attachmentDirection?: number
 
   /**
    * Leader Node group codes 11/21/31: dogleg vector.
