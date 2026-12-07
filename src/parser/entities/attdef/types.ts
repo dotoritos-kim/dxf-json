@@ -6,6 +6,14 @@ export interface AttdefEntity extends Omit<
   'type' | 'subclassMarker'
 > {
   /**
+   * Group 71 in the attribute group (after the lock position flag): attribute
+   * type, 1 = single line, 2 = multiline ATTRIB, 4 = multiline ATTDEF.
+   * The AcDbText 71 (text generation flag) is a different field.
+   */
+  attributeType?: number
+  /** Group 72 in the attribute group: undocumented, kept raw. */
+  unknown72?: number
+  /**
    * Multiline attribute: the MTEXT groups after `101 Embedded Object`, with
    * MTEXT field names (insertionPoint, height, width, attachmentPoint,
    * drawingDirection, text, lineSpacingStyle, lineSpacing, rotation, ...).
