@@ -31,7 +31,7 @@ export interface ParsedDxf {
   }
   thumbnailImage?: {
     size: number
-    data: string | Buffer
+    data: string | Buffer | Uint8Array
   }
   /** ACDSDATA section (R2013+), raw. Present only when the file has one. */
   acdsData?: AcdsData
