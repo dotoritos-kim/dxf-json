@@ -443,6 +443,17 @@ export interface MultiLeaderEntity extends CommonDxfEntity {
   contextTextBottomAttachment?: number
   /** CONTEXT_DATA group code 273: text top attachment of the context. */
   contextTextTopAttachment?: number
+  /**
+   * CONTEXT_DATA values as written, separate from the entity-level fields.
+   *
+   * The flat fields above mix the two levels: several context values share a
+   * name with an entity-level field (text color 90 vs 92, arrowhead size 140
+   * vs 42, text style 340 vs 343) and the entity-level value replaces the
+   * context one, and context 41 / 44 share `textHeight`. `contextData` keeps
+   * every context value under its own name, with the first value of a
+   * repeated code. 44 is `textDefinedHeight` here.
+   */
+  contextData?: MultiLeaderContextData
 }
 
 export interface MultiLeaderLeaderSection {
@@ -584,4 +595,27 @@ export interface MultiLeaderBlockAttribute {
    * Group code 302: block attribute text string.
    */
   text?: string
+}
+
+/**
+ * CONTEXT_DATA{ values. Field names are the same as the flat fields of
+ * `MultiLeaderEntity` that come from CONTEXT_DATA, except `textDefinedHeight`
+ * (44). `leaderSections` and `blockContent` are the same objects as on the
+ * entity.
+ */
+export interface MultiLeaderContextData {
+  [field: string]: unknown
+  contentScale?: number
+  contentBasePosition?: Point3D
+  textHeight?: number
+  textDefinedHeight?: number
+  arrowheadSize?: number
+  landingGap?: number
+  textColor?: number
+  textStyleId?: string
+  textContent?: string
+  hasMText?: boolean
+  hasBlock?: boolean
+  leaderSections?: MultiLeaderLeaderSection[]
+  blockContent?: unknown
 }

@@ -217,3 +217,53 @@ describe('MULTILEADER groups that were skipped', () => {
     expect(e.leaderSections[0].attachmentDirection).toBe(1)
   })
 })
+
+describe('MULTILEADER CONTEXT_DATA kept apart from entity-level fields', () => {
+  const text =
+    '0/SECTION/2/ENTITIES/0/MULTILEADER/5/A1/100/AcDbEntity/8/0/100/AcDbMLeader/270/2/' +
+    '300/CONTEXT_DATA{/40/1/10/0/20/0/30/0/41/2.5/140/3.5/145/1/290/1/' +
+    '304/TXT/11/0/21/0/31/1/340/C1/12/0/22/0/32/0/13/1/23/0/33/0/42/0/43/0/44/7.7/45/1/' +
+    '170/1/90/-1023410174/171/1/172/5/91/-1073741824/141/0/92/0/291/0/292/0/' +
+    '302/LEADER{/290/1/291/1/10/5/20/5/30/0/11/1/21/0/31/0/90/0/40/2/' +
+    '304/LEADER_LINE{/10/0/20/0/30/0/91/0/305/}/271/0/303/}/301/}/' +
+    '340/S1/90/0/170/1/42/9.9/343/C2/92/-1023410177/0/ENDSEC/0/EOF'
+
+  it('contextData has the context values under their own names', () => {
+    const m = parse(text).entities[0]
+    expect(m.contextData).toMatchObject({
+      textHeight: 2.5,
+      textDefinedHeight: 7.7,
+      textColor: -1023410174,
+      arrowheadSize: 3.5,
+      textStyleId: 'C1',
+      textContent: 'TXT',
+      textBackgroundTransparency: 0,
+    })
+    expect(m.contextData.leaderSections).toBe(m.leaderSections)
+    expect(m.leaderSections).toHaveLength(1)
+  })
+
+  it('entity-level 92 is the text color, not proxyByte', () => {
+    const m = parse(text).entities[0]
+    expect(m.textColor).toBe(-1023410177)
+    expect(m.proxyByte).toBeUndefined()
+    expect(m.arrowheadSize).toBe(9.9)
+    expect(m.textStyleId).toBe('C2')
+  })
+
+  it('92 in AcDbEntity is still proxyByte', () => {
+    const m = parse(
+      '0/SECTION/2/ENTITIES/0/MULTILEADER/5/A2/100/AcDbEntity/8/0/92/16/310/00/100/AcDbMLeader/270/2/0/ENDSEC/0/EOF',
+    ).entities[0]
+    expect(m.proxyByte).toBe(16)
+    expect(m.textColor).toBeUndefined()
+  })
+
+  it('a repeated context code keeps its first value in contextData', () => {
+    const m = parse(
+      '0/SECTION/2/ENTITIES/0/MULTILEADER/5/A3/100/AcDbEntity/8/0/100/AcDbMLeader/270/2/' +
+        '300/CONTEXT_DATA{/40/1/41/2.5/41/9/301/}/0/ENDSEC/0/EOF',
+    ).entities[0]
+    expect(m.contextData.textHeight).toBe(2.5)
+  })
+})

@@ -113,11 +113,6 @@ const MultiLeaderEntityParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   {
-    code: 92,
-    name: 'textColor',
-    parser: Identity,
-  },
-  {
     code: 292,
     name: 'textFrameEnabled',
     parser: ToBoolean,
@@ -229,6 +224,24 @@ const MultiLeaderEntityParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   ...CommonEntitySnippets,
+  {
+    // 92 means two things: proxy graphics byte count in AcDbEntity and text
+    // color in AcDbMLeader. Listed last so it is used before the common 92.
+    code: 92,
+    isMultiple: true,
+    parser(curr, _, entity) {
+      if (entity.subclassMarker === 'AcDbMLeader') {
+        // entity-level text color; replaces a value that only came from
+        // CONTEXT_DATA (the context value stays in `contextData.textColor`)
+        if (!entityTextColorRead.has(entity)) {
+          entity.textColor = curr.value
+          entityTextColorRead.add(entity)
+        }
+      } else {
+        entity.proxyByte ??= curr.value
+      }
+    },
+  },
 ]
 
 function parsePoint(curr: ScannerGroup, scanner: DxfArrayScanner) {
@@ -298,6 +311,30 @@ function parseBlockAttributeText(
  * Parses AcDbMLeader context data. The native MULTILEADER payload wraps most
  * visible geometry and text information in a 300/301 block.
  */
+
+/**
+ * Writes a CONTEXT_DATA value. The old flat field on the entity keeps its
+ * previous behaviour (last value, shared names). `contextData` gets the
+ * context's own copy: no name is shared with entity-level fields, and the
+ * first value of a repeated code is kept.
+ */
+/** entities whose entity-level 92 (text color) was already read */
+const entityTextColorRead = new WeakSet<object>()
+
+function put(
+  entity: any,
+  name: string,
+  value: any,
+  keepFirst: boolean,
+  contextName: string = name,
+) {
+  if (keepFirst) entity[name] ??= value
+  else entity[name] = value
+  const ctx = (entity.contextData ??= {})
+  ctx[contextName] ??= value
+  return value
+}
+
 function parseContextData(
   curr: ScannerGroup,
   scanner: DxfArrayScanner,
@@ -312,16 +349,16 @@ function parseContextData(
 
     switch (group.code) {
       case 10:
-        entity.contentBasePosition = parsePoint(group, scanner)
+        put(entity, 'contentBasePosition', parsePoint(group, scanner), false)
         break
       case 11:
-        entity.normal = parsePoint(group, scanner)
+        put(entity, 'normal', parsePoint(group, scanner), false)
         break
       case 12:
-        entity.textAnchor = parsePoint(group, scanner)
+        put(entity, 'textAnchor', parsePoint(group, scanner), false)
         break
       case 13:
-        entity.textDirection = parsePoint(group, scanner)
+        put(entity, 'textDirection', parsePoint(group, scanner), false)
         break
       case 14:
         ensureBlockContent(entity).normal = parsePoint(group, scanner)
@@ -333,22 +370,22 @@ function parseContextData(
         ensureBlockContent(entity).scale = parsePoint(group, scanner)
         break
       case 40:
-        entity.contentScale = group.value
+        put(entity, 'contentScale', group.value, false)
         break
       case 41:
-        entity.textHeight = group.value
+        put(entity, 'textHeight', group.value, false)
         break
       case 42:
-        entity.textRotation = group.value
+        put(entity, 'textRotation', group.value, false)
         break
       case 43:
-        entity.textWidth = group.value
+        put(entity, 'textWidth', group.value, false)
         break
       case 44:
-        entity.textHeight = group.value
+        put(entity, 'textHeight', group.value, false, 'textDefinedHeight')
         break
       case 45:
-        entity.textLineSpacingFactor = group.value
+        put(entity, 'textLineSpacingFactor', group.value, false)
         break
       case 46:
         ensureBlockContent(entity).rotation = group.value
@@ -358,124 +395,126 @@ function parseContextData(
         ensureBlockContent(entity).transformationMatrix?.push(group.value)
         break
       case 90:
-        entity.textColor = group.value
+        put(entity, 'textColor', group.value, false)
         break
       case 91:
-        entity.textBackgroundColor = group.value
+        put(entity, 'textBackgroundColor', group.value, false)
         break
       case 92:
-        entity.textBackgroundTransparency = group.value
+        put(entity, 'textBackgroundTransparency', group.value, false)
         break
       case 93:
         ensureBlockContent(entity).color = group.value
         break
       case 110:
-        entity.planeOrigin = parsePoint(group, scanner)
+        put(entity, 'planeOrigin', parsePoint(group, scanner), false)
         break
       case 111:
-        entity.planeXAxisDirection = parsePoint(group, scanner)
+        put(entity, 'planeXAxisDirection', parsePoint(group, scanner), false)
         break
       case 112:
-        entity.planeYAxisDirection = parsePoint(group, scanner)
+        put(entity, 'planeYAxisDirection', parsePoint(group, scanner), false)
         break
       case 140:
-        entity.arrowheadSize = group.value
+        put(entity, 'arrowheadSize', group.value, false)
         break
       case 141:
-        entity.textBackgroundScaleFactor = group.value
+        put(entity, 'textBackgroundScaleFactor', group.value, false)
         break
       case 142:
-        entity.textColumnWidth = group.value
+        put(entity, 'textColumnWidth', group.value, false)
         break
       case 143:
-        entity.textColumnGutterWidth = group.value
+        put(entity, 'textColumnGutterWidth', group.value, false)
         break
       case 144:
-        entity.textColumnHeight = group.value
+        put(entity, 'textColumnHeight', group.value, false)
         break
       case 145:
-        entity.landingGap = group.value
+        put(entity, 'landingGap', group.value, false)
         break
       case 170:
-        entity.textLineSpacingStyle = group.value
+        put(entity, 'textLineSpacingStyle', group.value, false)
         break
       case 171:
-        entity.textAttachment = group.value
+        put(entity, 'textAttachment', group.value, false)
         break
       case 172:
-        entity.textFlowDirection = group.value
+        put(entity, 'textFlowDirection', group.value, false)
         break
       case 173:
-        entity.textColumnType = group.value
+        put(entity, 'textColumnType', group.value, false)
         break
       // text attachment of the context (same meaning as the entity-level
       // 173/95/174/175 and 271/272/273, but for this context; `context`
       // prefix keeps them apart from the entity-level fields)
       case 174:
-        entity.contextTextLeftAttachment ??= group.value
+        put(entity, 'contextTextLeftAttachment', group.value, true)
         break
       case 175:
-        entity.contextTextRightAttachment ??= group.value
+        put(entity, 'contextTextRightAttachment', group.value, true)
         break
       case 176:
-        entity.contextTextAlignmentType ??= group.value
+        put(entity, 'contextTextAlignmentType', group.value, true)
         break
       case 177:
-        entity.contextTextAttachmentType ??= group.value
+        put(entity, 'contextTextAttachmentType', group.value, true)
         break
       case 272:
-        entity.contextTextBottomAttachment ??= group.value
+        put(entity, 'contextTextBottomAttachment', group.value, true)
         break
       case 273:
-        entity.contextTextTopAttachment ??= group.value
+        put(entity, 'contextTextTopAttachment', group.value, true)
         break
       case 290:
-        entity.hasMText = group.value
+        put(entity, 'hasMText', group.value, false)
         break
       case 291:
-        entity.textBackgroundColorOn = group.value
+        put(entity, 'textBackgroundColorOn', group.value, false)
         break
       case 292:
-        entity.textFillOn = group.value
+        put(entity, 'textFillOn', group.value, false)
         break
       case 293:
-        entity.textUseAutoHeight = group.value
+        put(entity, 'textUseAutoHeight', group.value, false)
         break
       case 294:
-        entity.textColumnFlowReversed = group.value
+        put(entity, 'textColumnFlowReversed', group.value, false)
         break
       case 295:
-        entity.textUseWordBreak = group.value
+        put(entity, 'textUseWordBreak', group.value, false)
         break
       case 296:
-        entity.hasBlock = group.value
+        put(entity, 'hasBlock', group.value, false)
         break
       case 297:
-        entity.planeNormalReversed = group.value
+        put(entity, 'planeNormalReversed', group.value, false)
         break
       case 302:
         if (group.value === 'LEADER{') {
           entity.leaderSections ??= []
+          ;(entity.contextData ??= {}).leaderSections = entity.leaderSections
           entity.leaderSections.push(parseLeaderSection(group, scanner))
         }
         break
       case 304:
         if (group.value !== 'LEADER_LINE{') {
-          entity.textContent = group.value
-          entity.contentType ??= 2
+          put(entity, 'textContent', group.value, false)
+          put(entity, 'contentType', 2, true)
         }
         break
       case 340:
-        entity.textStyleId = group.value
+        put(entity, 'textStyleId', group.value, false)
         break
       case 341:
-        entity.blockContentId = group.value
+        put(entity, 'blockContentId', group.value, false)
         ensureBlockContent(entity).blockContentId = group.value
         break
       default:
         break
     }
   }
+  if (entity?.blockContent) (entity.contextData ??= {}).blockContent = entity.blockContent
 }
 
 function parseLeaderSection(curr: ScannerGroup, scanner: DxfArrayScanner): any {
