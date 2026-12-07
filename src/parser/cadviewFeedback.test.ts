@@ -267,3 +267,57 @@ describe('MULTILEADER CONTEXT_DATA kept apart from entity-level fields', () => {
     expect(m.contextData.textHeight).toBe(2.5)
   })
 })
+
+describe('multiline ATTDEF / ATTRIB: MTEXT after 101 Embedded Object', () => {
+  const body = (type: string, sub: string) =>
+    `0/${type}/5/2C3/330/2C0/100/AcDbEntity/8/0/100/AcDbText/10/-5.0/20/-12.5/30/0.0/40/2.5/1//` +
+    `11/-5.0/21/-10.0/31/0.0/100/${sub}/280/0/3/MLA/2/MLA/70/0/74/3/280/1/71/4/72/0/` +
+    '11/-5.0/21/-10.0/31/0.0/101/Embedded Object/10/-5.0/20/-10.0/30/0.0/40/2.5/41/20.0/46/0.0/' +
+    '71/1/72/5/1/LINE ONE\PLINE TWO/73/1/44/1.0/50/0.5/11/1/21/0/31/0'
+
+  it('ATTDEF keeps the embedded MTEXT in embeddedMText', () => {
+    const d = parse(
+      `0/SECTION/2/ENTITIES/${body('ATTDEF', 'AcDbAttributeDefinition')}/0/LINE/5/L9/8/0/10/0/20/0/11/1/21/1/0/ENDSEC/0/EOF`,
+    )
+    const a = d.entities[0]
+    expect(a.embeddedMText).toMatchObject({
+      insertionPoint: { x: -5, y: -10, z: 0 },
+      height: 2.5,
+      width: 20,
+      attachmentPoint: 1,
+      drawingDirection: 5,
+      text: 'LINE ONE\PLINE TWO',
+      lineSpacingStyle: 1,
+      lineSpacing: 1,
+      rotation: 0.5,
+      direction: { x: 1, y: 0, z: 0 },
+    })
+    // the attribute's own fields are not replaced by the embedded groups
+    expect(a.startPoint).toEqual({ x: -5, y: -12.5, z: 0 })
+    expect(a.textHeight).toBe(2.5)
+    expect(a.tag).toBe('MLA')
+    expect(d.entities.map((e: any) => e.type)).toEqual(['ATTDEF', 'LINE'])
+  })
+
+  it('ATTRIB after INSERT keeps the embedded MTEXT', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/INSERT/5/I1/8/0/66/1/2/B/10/0/20/0/30/0/' +
+        `${body('ATTRIB', 'AcDbAttribute')}/0/SEQEND/5/S1/8/0/0/ENDSEC/0/EOF`,
+    )
+    const attrib = d.entities[0].attributes?.[0] ?? d.entities.find((e: any) => e.type === 'ATTRIB')
+    expect(attrib.embeddedMText).toMatchObject({
+      attachmentPoint: 1,
+      height: 2.5,
+      text: 'LINE ONE\PLINE TWO',
+    })
+  })
+
+  it('101 right before the end of the record does not swallow the next entity', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/ATTDEF/5/A9/8/0/100/AcDbText/10/0/20/0/30/0/40/1/1/x/' +
+        '100/AcDbAttributeDefinition/3/P/2/T/70/0/101/Embedded Object/0/LINE/5/L9/8/0/10/0/20/0/11/1/21/1/0/ENDSEC/0/EOF',
+    )
+    expect(d.entities.map((e: any) => e.type)).toEqual(['ATTDEF', 'LINE'])
+    expect(d.entities[0].embeddedMText).toBeUndefined()
+  })
+})

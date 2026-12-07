@@ -5,6 +5,13 @@ export interface AttdefEntity extends Omit<
   TextEntity,
   'type' | 'subclassMarker'
 > {
+  /**
+   * Multiline attribute: the MTEXT groups after `101 Embedded Object`, with
+   * MTEXT field names (insertionPoint, height, width, attachmentPoint,
+   * drawingDirection, text, lineSpacingStyle, lineSpacing, rotation, ...).
+   * Absent for single-line attributes.
+   */
+  embeddedMText?: Record<string, unknown>
   type: 'ATTDEF'
   subclassMarker: 'AcDbAttributeDefinition'
   prompt: string
