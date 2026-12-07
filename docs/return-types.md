@@ -756,9 +756,9 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
   those fields are now filled when the file has them. Nested blocks (xdata,
   `102` groups, MULTILEADER `CONTEXT_DATA{`, HATCH boundary paths, ...) keep
   their own boundaries. A `101 Embedded Object` group (for example the MTEXT
-  inside a multiline ATTRIB/ATTDEF) still ends the record's own fields: the
-  embedded groups are skipped so they are not mistaken for the parent's
-  fields. `npm run compare:parse -- <file-or-folder>` compares
+  inside a multiline ATTRIB/ATTDEF) still ends the record's own fields, so the
+  embedded groups are not mistaken for the parent's fields. ATTRIB and ATTDEF
+  keep those groups in `embeddedMText`; other entities skip them. `npm run compare:parse -- <file-or-folder>` compares
   the output with the published package (default `dxf-json@0.19.0`).
 - **`dataLines` (3DSOLID, BODY, REGION, SURFACE family).** New field,
   `string[]`. Every proprietary (ACIS) data line in file order: each group `1`
@@ -777,6 +777,13 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
 - **`hasStartWidth` / `hasEndWidth` (VERTEX).** `true` only when group `40` /
   `41` was written. `startWidth` / `endWidth` still default to `0`, so these
   flags tell a written `0` from "not written, use the POLYLINE default width".
+- **`embeddedMText` (ATTRIB, ATTDEF).** For a multiline attribute, the
+  groups after `101 Embedded Object` are its MTEXT. They are kept in
+  `embeddedMText` with the MTEXT field names: `insertionPoint` (10),
+  `direction` (11), `height` (40), `width` (41), `annotationHeight` (46),
+  `attachmentPoint` (71), `drawingDirection` (72), `text` (1/3),
+  `lineSpacingStyle` (73), `lineSpacing` (44), `rotation` (50), ... No default
+  values are added, and the attribute's own fields are not changed.
 - **MULTILEADER `contextData`.** The values of `CONTEXT_DATA{` are also kept
   in `contextData`, under their own names and with the first value of a
   repeated code. The flat fields mix the two levels and keep their old
