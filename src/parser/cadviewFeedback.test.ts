@@ -321,3 +321,32 @@ describe('multiline ATTDEF / ATTRIB: MTEXT after 101 Embedded Object', () => {
     expect(d.entities[0].embeddedMText).toBeUndefined()
   })
 })
+
+describe('attribute-group 71/72 do not go into the text generation flag', () => {
+  it('ATTRIB without AcDbText 71', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/INSERT/5/I1/8/0/66/1/2/B/10/0/20/0/30/0/' +
+        '0/ATTRIB/5/A1/100/AcDbEntity/8/0/100/AcDbText/10/0/20/0/30/0/40/2.5/1/v/' +
+        '100/AcDbAttribute/280/0/2/TAG/70/0/280/0/71/1/72/0/11/0/21/0/31/0/0/SEQEND/5/S1/8/0/0/ENDSEC/0/EOF',
+    )
+    const a = d.entities[0].attributes?.[0] ?? d.entities[1]
+    expect(a.textGenerationFlag).toBe(0)
+    expect(a.attributeType).toBe(1)
+    expect(a.unknown72).toBe(0)
+    expect(a.attachmentPoint).toBe(1)
+    expect(a.drawingDirection).toBe(0)
+  })
+
+  it('ATTDEF keeps the AcDbText 71 and reads attributeType 4', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/ATTDEF/5/A2/100/AcDbEntity/8/0/100/AcDbText/10/0/20/0/30/0/40/2.5/1/v/' +
+        '71/2/72/1/11/1/21/1/31/0/100/AcDbAttributeDefinition/280/0/3/P/2/T/70/0/74/0/' +
+        '280/0/71/4/72/0/11/0/21/0/31/0/0/ENDSEC/0/EOF',
+    )
+    const a = d.entities[0]
+    expect(a.generationFlag).toBe(2)
+    expect(a.halign).toBe(1)
+    expect(a.attributeType).toBe(4)
+    expect(a.unknown72).toBe(0)
+  })
+})

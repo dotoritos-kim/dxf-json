@@ -1,3 +1,4 @@
+import { createAttributeGroupSnippets } from '../attributeGroup.ts'
 import { EmbeddedMTextSnippet } from '../embeddedMText.ts'
 import type { DxfArrayScanner, ScannerGroup } from '../../DxfArrayScanner.ts'
 import {
@@ -94,6 +95,11 @@ const AttDefEntityParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   ...TextEntityParserSnippets.slice(2),
+  ...createAttributeGroupSnippets({
+    attributeSubclass: 'AcDbAttributeDefinition',
+    generationFlagName: 'generationFlag',
+    horizontalJustificationName: 'halign',
+  }),
   // multiline attribute: MTEXT after `101 Embedded Object`
   EmbeddedMTextSnippet,
 ]
