@@ -202,6 +202,18 @@ const MultiLeaderEntityParserSnippets: DXFParserSnippet[] = [
     parser: Identity,
   },
   {
+    // 45: overall scale of the multileader (entity level)
+    code: 45,
+    name: 'scaleFactor',
+    parser: Identity,
+  },
+  {
+    // 295: extend leader to text
+    code: 295,
+    name: 'extendLeaderToText',
+    parser: Identity,
+  },
+  {
     code: 272,
     name: 'bottomTextAttachmentDirection',
     parser: Identity,
@@ -396,6 +408,27 @@ function parseContextData(
       case 173:
         entity.textColumnType = group.value
         break
+      // text attachment of the context (same meaning as the entity-level
+      // 173/95/174/175 and 271/272/273, but for this context; `context`
+      // prefix keeps them apart from the entity-level fields)
+      case 174:
+        entity.contextTextLeftAttachment ??= group.value
+        break
+      case 175:
+        entity.contextTextRightAttachment ??= group.value
+        break
+      case 176:
+        entity.contextTextAlignmentType ??= group.value
+        break
+      case 177:
+        entity.contextTextAttachmentType ??= group.value
+        break
+      case 272:
+        entity.contextTextBottomAttachment ??= group.value
+        break
+      case 273:
+        entity.contextTextTopAttachment ??= group.value
+        break
       case 290:
         entity.hasMText = group.value
         break
@@ -485,6 +518,10 @@ function parseLeaderSection(curr: ScannerGroup, scanner: DxfArrayScanner): any {
         break
       case 40:
         section.doglegLength = group.value
+        break
+      case 271:
+        // attachment direction of this leader (0 = horizontal, 1 = vertical)
+        section.attachmentDirection ??= group.value
         break
       case 304:
         if (group.value === 'LEADER_LINE{') {

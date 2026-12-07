@@ -188,3 +188,32 @@ describe('DIMENSION 52 before AcDbAlignedDimension (cadview repro)', () => {
     expect(d.entities[0].styleName).toBe('STD')
   })
 })
+
+describe('MULTILEADER groups that were skipped', () => {
+  it('reads context 174-177/272/273, leader 271 and entity 45/295', () => {
+    const d = parse(
+      '0/SECTION/2/ENTITIES/0/MULTILEADER/5/M2/100/AcDbEntity/8/0/100/AcDbMLeader/270/2/' +
+        '300/CONTEXT_DATA{/40/1/10/5/20/5/30/0/41/2.5/140/1/145/1/' +
+        '174/1/175/2/176/0/177/3/290/0/296/0/' +
+        '110/0/120/0/130/0/111/1/121/0/131/0/112/0/122/1/132/0/297/0/' +
+        '302/LEADER{/290/1/291/1/10/5/20/5/30/0/11/1/21/0/31/0/90/0/40/1/' +
+        '304/LEADER_LINE{/10/0/20/0/30/0/91/0/305/}/271/1/303/}/' +
+        '272/9/273/8/301/}/' +
+        '340/MS/90/0/170/1/45/2.5/271/0/272/9/273/9/295/0/0/ENDSEC/0/EOF',
+    )
+    const e = d.entities[0]
+    expect(e).toMatchObject({
+      contextTextLeftAttachment: 1,
+      contextTextRightAttachment: 2,
+      contextTextAlignmentType: 0,
+      contextTextAttachmentType: 3,
+      contextTextBottomAttachment: 9,
+      contextTextTopAttachment: 8,
+      scaleFactor: 2.5,
+      extendLeaderToText: false,
+      textAttachmentDirection: 0,
+      planeYAxisDirection: { x: 0, y: 1, z: 0 },
+    })
+    expect(e.leaderSections[0].attachmentDirection).toBe(1)
+  })
+})
