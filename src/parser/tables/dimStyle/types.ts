@@ -188,7 +188,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-AEA309F0-B831-4432-8085-FB6CD49CDC78
    */
-  DIMSCALE: number
+  DIMSCALE?: number
   /**
    * Controls the size of dimension line and leader line arrowheads. Also controls the size of hook lines.
    *
@@ -201,7 +201,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-43E31690-BA17-4AD6-82D1-E7809BD1298A
    */
-  DIMASZ: number
+  DIMASZ?: number
   /**
    * Specifies how far extension lines are offset from origin points.
    *
@@ -211,7 +211,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-5CF50ABD-1F77-4609-BEB5-A129BF7DD746
    */
-  DIMEXO: number
+  DIMEXO?: number
   /**
    * Controls the spacing of the dimension lines in baseline dimensions.
    *
@@ -223,7 +223,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-D2D1AF3D-004B-4C47-BABE-22B7327EE128
    */
-  DIMDLI: number
+  DIMDLI?: number
   /**
    * Specifies how far to extend the extension line beyond the dimension line.
    *
@@ -231,7 +231,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-508D4589-3C3E-4B5E-BA2C-539809197A71
    */
-  DIMEXE: number
+  DIMEXE?: number
   /**
    * Rounds all dimensioning distances to the specified value.
    *
@@ -247,7 +247,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-215CF615-1AA7-45E5-9D0F-CF9693ABCCB9
    */
-  DIMRND: number
+  DIMRND?: number
   /**
    * Sets the distance the dimension line extends beyond the extension line when oblique strokes
    * are drawn instead of arrowheads.
@@ -256,7 +256,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-C66183C7-D872-41F2-8815-D7479F2A87F6
    */
-  DIMDLE: number
+  DIMDLE?: number
   /**
    * Sets the maximum (or upper) tolerance limit for dimension text when `DIMTOL` or `DIMLIM` is on.
    *
@@ -270,7 +270,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-635300D6-9738-44C4-A0B6-176F194533B3
    */
-  DIMTP: number
+  DIMTP?: number
   /**
    * Sets the minimum (or lower) tolerance limit for dimension text when `DIMTOL` or `DIMLIM` is on.
    *
@@ -287,7 +287,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-E2AAD7FB-C563-42A8-B7B4-3A3EC8AA8C68
    */
-  DIMTM: number
+  DIMTM?: number
   /**
    * Sets the total length of the extension lines starting from the dimension line toward the dimension origin.
    *
@@ -295,7 +295,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-CC0F54D4-688B-4A14-9926-9840BCB30FCA
    */
-  DIMFXL: number
+  DIMFXL?: number
   /**
    * Determines the angle of the transverse segment of the dimension line in a jogged radius dimension.
    *
@@ -307,7 +307,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-9C23D722-0792-4585-A40A-B8E3A191999A
    */
-  DIMJOGANG: number
+  DIMJOGANG?: number
   /**
    * Controls the background of dimension text.
    *
@@ -315,7 +315,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-4E38E29F-DE85-4791-A2E7-4DC22842B1B4
    */
-  DIMTFILL: DimensionTextFill
+  DIMTFILL?: DimensionTextFill
   /**
    * Sets the color for the text background in dimensions.
    *
@@ -329,7 +329,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-FF6E5A28-35F0-4998-BC72-9EFD4EACCE18
    */
-  DIMTFILLCLR: number
+  DIMTFILLCLR?: number
   /**
    * Appends tolerances to dimension text.
    *
@@ -339,7 +339,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-1FA5DC50-8D40-49A5-9A79-08A4E01D6178
    */
-  DIMTOL: number
+  DIMTOL?: number
   /**
    * Generates dimension limits as the default text.
    *
@@ -349,7 +349,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-271D1152-D76D-4FD1-B91B-50F8671012A4
    */
-  DIMLIM: number
+  DIMLIM?: number
   /**
    * Controls the position of dimension text inside the extension lines for all dimension types
    * **except Ordinate**.
@@ -361,7 +361,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-60CFA531-80FD-45EF-B529-F4FAF5C758B3
    */
-  DIMTIH: number
+  DIMTIH?: number
   /**
    * Controls the position of dimension text outside the extension lines.
    *
@@ -372,7 +372,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-71B03AC9-ADC1-4859-A9CD-85247BACABBE
    */
-  DIMTOH: number
+  DIMTOH?: number
   /**
    * Suppresses display of the first extension line.
    *
@@ -383,7 +383,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-491A0E6F-0387-4169-BCB9-40F2432C0B99
    */
-  DIMSE1: 0 | 1
+  DIMSE1?: 0 | 1
   /**
    * Suppresses display of the second extension line.
    *
@@ -394,7 +394,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-A2711B05-7F7E-472C-B53E-03B1F168FFEB
    */
-  DIMSE2: 0 | 1
+  DIMSE2?: 0 | 1
   /**
    * Controls the vertical position of text in relation to the dimension line.
    *
@@ -402,7 +402,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-60D1241D-CEA7-4493-BD6A-4EF433F3C946
    */
-  DIMTAD: DimensionTextVertical
+  DIMTAD?: DimensionTextVertical
   /**
    * Controls the suppression of zeros in the primary unit value.
    *
@@ -412,7 +412,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-A1860981-FE1C-4947-927B-7CD6B8CEF8EE
    */
-  DIMZIN: DimensionZeroSuppression
+  DIMZIN?: DimensionZeroSuppression
   /**
    * Suppresses zeros for angular dimensions.
    *
@@ -420,7 +420,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-69E9BFD3-06A4-468D-88F0-7C9741407194
    */
-  DIMAZIN: DimensionZeroSuppressionAngular
+  DIMAZIN?: DimensionZeroSuppressionAngular
   /**
    * Controls display of the arc symbol in an arc length dimension.
    *
@@ -428,7 +428,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-1B843AB0-7976-4DD9-9464-6B0A71A34D81
    */
-  DIMARCSYM: ArcSymbolType
+  DIMARCSYM?: ArcSymbolType
   /**
    * Specifies the height of dimension text, unless the current text style has a fixed height.
    *
@@ -436,7 +436,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-A17A69D7-25EF-4F57-B4EB-D53A56AB909C
    */
-  DIMTXT: number
+  DIMTXT?: number
   /**
    * Controls drawing of circle or arc center marks and centerlines by the `DIMCENTER`, `DIMDIAMETER`, and `DIMRADIUS` commands.
    *
@@ -450,7 +450,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-19D6EC14-F800-48FC-B459-28E5E7F81DBB
    */
-  DIMCEN: number
+  DIMCEN?: number
   /**
    * Specifies the size of oblique strokes drawn instead of arrowheads for linear, radius, and diameter dimensioning.
    *
@@ -461,7 +461,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-D225D167-A66B-4617-BC59-C1385069D152
    */
-  DIMTSZ: number
+  DIMTSZ?: number
   /**
    * Controls the multiplier for alternate units.
    *
@@ -472,7 +472,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-4BB25870-8BFF-478D-8C04-88457311AAF2
    */
-  DIMALTF: number
+  DIMALTF?: number
   /**
    * All linear dimension distances, including radial, diameters, and coordinates, are multiplied by
    * `DIMLFAC` before being converted to dimension text.
@@ -490,7 +490,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-B6063785-B199-4A9A-8BD7-2108EB0AB7ED
    */
-  DIMLFAC: number
+  DIMLFAC?: number
   /**
    * Controls the vertical position of dimension text above or below the dimension line.
    *
@@ -505,7 +505,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-248E5BFA-F355-4369-A889-291D77070B26
    */
-  DIMTVP: number
+  DIMTVP?: number
   /**
    * Specifies a scale factor for the text height of fractions and tolerance values relative to the dimension
    * text height, as set by `DIMTXT`.
@@ -518,7 +518,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-0D3CBEEB-CF89-4979-BE42-A123357188DE
    */
-  DIMTFAC: number
+  DIMTFAC?: number
   /**
    * Sets the distance around the dimension text when the dimension line breaks to accommodate dimension text.
    *
@@ -536,7 +536,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-EB367187-A5D6-404A-8121-A6D1D25B626A
    */
-  DIMGAP: number
+  DIMGAP?: number
   /**
    * Rounds off the alternate dimension units.
    *
@@ -544,7 +544,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-B67093DA-6B0D-4E32-8A33-6298A770CAAF
    */
-  DIMALTRND: number
+  DIMALTRND?: number
   /**
    * Controls the display of alternate units in dimensions.
    *
@@ -555,7 +555,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-D3B737AB-53B7-431E-A794-746DD2EB6209
    */
-  DIMALT: 0 | 1
+  DIMALT?: 0 | 1
   /**
    * Controls the number of decimal places in alternate units.
    *
@@ -566,7 +566,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-DE3D35C1-C4AB-4A11-9F3A-6E5CF6EE9160
    */
-  DIMALTD: number
+  DIMALTD?: number
   /**
    * Controls whether a dimension line is drawn between the extension lines even when the text
    * is placed outside.
@@ -583,7 +583,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-40D7439D-C805-4373-879A-E19ACE97FE54
    */
-  DIMTOFL: 0 | 1
+  DIMTOFL?: 0 | 1
   /**
    * Controls the display of dimension line arrowhead blocks.
    *
@@ -594,7 +594,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-1B912FA4-3D88-42BC-93B4-D329DB5DBF1F
    */
-  DIMSAH: 0 | 1
+  DIMSAH?: 0 | 1
   /**
    * Draws text between extension lines.
    *
@@ -608,7 +608,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-A553FB59-8741-4500-A7ED-15B02A1F3470
    */
-  DIMTIX: 0 | 1
+  DIMTIX?: 0 | 1
   /**
    * Suppresses arrowheads if not enough space is available inside the extension lines.
    *
@@ -619,7 +619,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-79F0441D-60E2-49AE-80F1-093A5BB588E2
    */
-  DIMSOXD: 0 | 1
+  DIMSOXD?: 0 | 1
   /**
    * Assigns colors to dimension lines, arrowheads, and dimension leader lines.
    *
@@ -632,7 +632,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-D229D47D-CFF5-461B-BB6F-96A6077D8A81
    */
-  DIMCLRD: number
+  DIMCLRD?: number
   /**
    * Assigns colors to extension lines, center marks, and centerlines.
    *
@@ -643,7 +643,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-9A0E97A2-79E8-49BD-8BE6-88BD802452B0
    */
-  DIMCLRE: number
+  DIMCLRE?: number
   /**
    * Assigns colors to dimension text.
    *
@@ -653,7 +653,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-58388D9A-F3E9-442D-8739-816BDE1DD07E
    */
-  DIMCLRT: number
+  DIMCLRT?: number
   /**
    * Controls the number of precision places displayed in angular dimensions.
    *
@@ -664,7 +664,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-E5C2F9AA-5017-4111-A485-E0456225D691
    */
-  DIMADEC: number
+  DIMADEC?: number
   /**
    * Obsolete. Use `DIMLUNIT` instead.
    *
@@ -683,7 +683,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-8F311450-A848-4682-81A5-D0EC6E3499C9
    */
-  DIMDEC: number
+  DIMDEC?: number
   /**
    * Sets the number of decimal places to display in tolerance values for the primary units
    * in a dimension.
@@ -696,7 +696,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-49EAC810-F707-464B-852D-F0B8D5BC3588
    */
-  DIMTDEC: number
+  DIMTDEC?: number
   /**
    * Sets the units format for alternate units of all dimension substyles **except Angular**.
    *
@@ -704,7 +704,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-3A2EA9D7-30C7-4C89-A09F-DD2AB74B9D13
    */
-  DIMALTU: DimensionUnit
+  DIMALTU?: DimensionUnit
   /**
    * Sets the number of decimal places for the tolerance values in the alternate units of a dimension.
    *
@@ -712,7 +712,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-4C0568B5-2655-4906-8BAC-3CA273007825
    */
-  DIMALTTD: number
+  DIMALTTD?: number
   /**
    * Sets the units format for angular dimensions.
    *
@@ -720,7 +720,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-30F44A49-4250-42D1-AEF2-5E2914ADB02B
    */
-  DIMAUNIT: DimensionAngularUnit
+  DIMAUNIT?: DimensionAngularUnit
   /**
    * Sets the fraction format when `DIMLUNIT` is set to `4` (`Architectural`) or `5` (`Fractional`).
    *
@@ -728,7 +728,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-6A35A398-ED55-4EC3-88F2-23F6FBADF1BE
    */
-  DIMFRAC: DimensionFractionFormat
+  DIMFRAC?: DimensionFractionFormat
   /**
    * Sets units for all dimension types **except Angular**.
    *
@@ -736,7 +736,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-2ECDF7CF-6EEA-4174-B50C-8630D5002C20
    */
-  DIMLUNIT: number
+  DIMLUNIT?: number
   /**
    * Specifies a single-character decimal separator to use when creating dimensions whose unit format is decimal.
    *
@@ -746,7 +746,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-0CDD6AA6-CDD8-4C9D-A270-A3DA00DCE63E
    */
-  DIMDSEP: number
+  DIMDSEP?: number
   /**
    * Sets dimension text movement rules.
    *
@@ -754,7 +754,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-10475059-6A2E-40B2-AF30-E92F104E9C03
    */
-  DIMTMOVE: number
+  DIMTMOVE?: number
   /**
    * Controls the horizontal positioning of dimension text.
    *
@@ -762,7 +762,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-C67348A9-2260-4135-A7FF-FE0B45211CB0
    */
-  DIMJUST: DimensionTextHorizontal
+  DIMJUST?: DimensionTextHorizontal
   /**
    * Controls suppression of the first dimension line and arrowhead.
    *
@@ -776,7 +776,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-B476440D-0BCB-4691-81BA-1B0DC945BE99
    */
-  DIMSD1: 0 | 1
+  DIMSD1?: 0 | 1
   /**
    * Controls suppression of the second dimension line and arrowhead.
    *
@@ -790,7 +790,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-B55002A4-AF9F-41D0-A8B4-EDB8BB078662
    */
-  DIMSD2: 0 | 1
+  DIMSD2?: 0 | 1
   /**
    * Sets the vertical justification for tolerance values relative to the nominal dimension text.
    *
@@ -802,7 +802,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-CF5FAF97-2718-4253-8B4C-9D6D7EB75C59
    */
-  DIMTOLJ: DimensionTextVertical
+  DIMTOLJ?: DimensionTextVertical
   /**
    * Controls the suppression of zeros in tolerance values.
    *
@@ -812,7 +812,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-944FA6CB-1394-4523-9620-6B1350F0C40E
    */
-  DIMTZIN: DimensionZeroSuppression
+  DIMTZIN?: DimensionZeroSuppression
   /**
    * Controls the suppression of zeros for alternate unit dimension values.
    *
@@ -822,7 +822,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-4EAEEC60-4A34-4C5E-BFA4-AEFA8EEB4FB6
    */
-  DIMALTZ: DimensionZeroSuppression
+  DIMALTZ?: DimensionZeroSuppression
   /**
    * Controls suppression of zeros in tolerance values.
    *
@@ -830,7 +830,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-846F1DD5-C6B0-4088-BD5D-51D5E62345E2
    */
-  DIMALTTZ: DimensionZeroSuppression
+  DIMALTTZ?: DimensionZeroSuppression
   /**
    * Obsolete. Use `DIMAFIT` and `DIMTMOVE` instead.
    *
@@ -849,7 +849,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-4B271261-0596-48DE-BA45-0AB0C7379FA4
    */
-  DIMUPT: number
+  DIMUPT?: number
   /**
    * Determines how dimension text and arrows are arranged when space is not sufficient to place both within the extension lines.
    *
@@ -857,28 +857,28 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-2F8FA7E7-C79F-40EA-A416-C4B02D09F310
    */
-  DIMATFIT: number
+  DIMATFIT?: number
   /**
    * Controls whether extension lines are set to a fixed length.
    *
-   * When DIMFXLON is on (`1`), extension lines are set to the length specified by `DIMFXL`.
+   * When DIMFXLON is on (`1`, read as `true`), extension lines are set to the length specified by `DIMFXL`.
    *
    * Parsed by group code `290`
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-D0E2EA4A-4CA2-4286-9439-55A19726C166
    */
-  DIMFXLON: 0 | 1
+  DIMFXLON?: boolean
   /**
    * Specifies the reading direction of the dimension text.
    *
-   * - `0`: Displays dimension text in a Left-to-Right reading style
-   * - `1`: Displays dimension text in a Right-to-Left reading style
+   * - `false` (`0`): Displays dimension text in a Left-to-Right reading style
+   * - `true` (`1`): Displays dimension text in a Right-to-Left reading style
    *
    * Parsed by group code `294`
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-06B9BE91-A2E9-45CB-9B3D-7D5BDD238F5B
    */
-  DIMTXTDIRECTION: number
+  DIMTXTDIRECTION?: boolean
   /**
    * Specifies the text style of the dimension.
    *
@@ -886,7 +886,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-2B91DF02-DF27-447D-A395-054814B1F305
    */
-  DIMTXSTY: string
+  DIMTXSTY?: string
   /**
    * Sets the arrowhead block displayed at the ends of dimension lines.
    *
@@ -899,7 +899,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-6E09DCCA-313F-4FF4-BB1B-F41B512B9CC9
    */
-  DIMBLK: string
+  DIMBLK?: string
   /**
    * Sets the arrowhead for the first end of the dimension line when `DIMSAH` is on.
    *
@@ -909,7 +909,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-9DCC9697-9B2C-4EF7-9728-FE047DE760B3
    */
-  DIMBLK1: string
+  DIMBLK1?: string
   /**
    * Sets the arrowhead for the second end of the dimension line when `DIMSAH` is on.
    *
@@ -919,7 +919,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-E81E370B-55A6-49C5-A280-5F54EAF8308B
    */
-  DIMBLK2: string
+  DIMBLK2?: string
   /**
    * Specifies the arrow type for leaders.
    *
@@ -939,7 +939,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-08054AEC-6DB4-4E69-B992-C6D8FC0021EC
    */
-  DIMLTYPE: string
+  DIMLTYPE?: string
   /**
    * Sets the linetype of the first extension line. The value is `BYLAYER`, `BYBLOCK`, or the name of a linetype.
    *
@@ -947,7 +947,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-535BAECA-312A-4841-A064-4FDB3469AAD0
    */
-  DIMLTEX1: string
+  DIMLTEX1?: string
   /**
    * Sets the linetype of the second extension line. The value is `BYLAYER`, `BYBLOCK`,
    * or the name of a linetype.
@@ -956,7 +956,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2025/ENU/?guid=GUID-E2101E66-6741-40BF-B62D-E8201F51BA7F
    */
-  DIMLTEX2: string
+  DIMLTEX2?: string
   /**
    * Assigns lineweight to dimension lines.
    *
@@ -975,7 +975,7 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-8EE72FFB-3EE7-4F10-83EC-45565F1CBCCE
    */
-  DIMLWD: number
+  DIMLWD?: number
   /**
    * Assigns lineweight to extension lines.
    *
@@ -994,13 +994,13 @@ export type DimStyleVariables = {
    *
    * @see https://help.autodesk.com/view/ACD/2024/ENU/?guid=GUID-21DF5F82-4F3A-4F93-8FD6-89A942799468
    */
-  DIMLWE: number
+  DIMLWE?: number
 }
 
 export type DimStylesTableEntry = DimStyleVariables &
   CommonDxfTableEntry & {
     name: string
-    subclassMarker: 'AcDbDimStyleTableRecord'
+    subclassMarker?: 'AcDbDimStyleTableRecord'
     /** Group 70: standard flag values (bit-coded) */
     standardFlag?: number
   }

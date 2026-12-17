@@ -48,6 +48,15 @@ const ObjectSchemas: Record<string, DXFParserSnippet[]> = {
   SORTENTSTABLE: SortentsTableSnippets,
 }
 
+/**
+ * Values for fields whose groups may all be absent, so that the field matches
+ * its declared type. An empty dictionary writes no 3/350 pairs.
+ */
+const ObjectDefaults: Record<string, object> = {
+  DICTIONARY: { entries: [] },
+  ACDBDICTIONARYWDFLT: { entries: [] },
+}
+
 export function parseObjects(curr: ScannerGroup, scanner: DxfArrayScanner) {
   const result = [] as any[]
 
@@ -68,7 +77,9 @@ export function parseObjects(curr: ScannerGroup, scanner: DxfArrayScanner) {
       // in `groups` ({ code, value }, file order)
       const parser = createRecordParser(
         snippets,
-        undefined,
+        Object.prototype.hasOwnProperty.call(ObjectDefaults, objectName)
+          ? ObjectDefaults[objectName]
+          : undefined,
         hasDedicatedParser ? {} : { skippedGroupsField: 'groups' },
       )
       const parsedObject = { name: objectName } as any

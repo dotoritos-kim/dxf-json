@@ -80,7 +80,7 @@ groups are recognised for all entity types.
 | Field | TS type | Code | Default | Meaning |
 | ----- | ------- | ---- | ------- | ------- |
 | `type` | `string` | 0 | — | Entity type name, the discriminator (`'LINE'`, `'SHAPE'`, `'ACAD_TABLE'`, ...). |
-| `handle` | `string` | 5 | generated | Entity handle. Files without handles (R12) get a generated numeric handle, see Parsing Notes in the README. |
+| `handle` | `string \| number` | 5 | generated | Entity handle. Files without handles (R12) get a generated numeric handle, see Parsing Notes in the README; the type says so since the R12 fix below. |
 | `ownerBlockRecordSoftId` | `string?` | 330 | — | Soft pointer to the owner: the BLOCK_RECORD of the space/block, or for SEQEND/VERTEX/ATTRIB the owning POLYLINE/INSERT. |
 | `isInPaperSpace` | `boolean?` | 67 | — | `true` when in paper space. |
 | `layer` | `string` | 8 | — | Layer name. |
@@ -622,7 +622,9 @@ the existing ones; all are raw group values with no interpretation.
 | `ambientTrueColor` | 421 | 24-bit color. |
 | `ambientColorName` | 431 | Color name. |
 
-`ambientColor` is unchanged: it still holds the last of 63/421/431 in the record.
+`ambientColor` is unchanged: it still holds the last of 63/421/431 in the record, so it is a string when 431 comes last (typed `number | string`).
+
+`frozenLayers` (331/441) is `[]` when the record has none. 441 values are kept as the handle text written in the file; before, the scanner read them as integers (`2B` became `2`, `AB` became `NaN`).
 
 ### 3.10 LAYER (table entry)
 
@@ -732,6 +734,22 @@ Object types without a dedicated parser (e.g.
 markers. Point coordinates stay separate groups (10, 20, 30, ...).
 
 ## 4. Behaviour notes
+
+- **R12 and other sparse files match the types.** Fields that valid files
+  leave out are optional in the types: table headers and table entries without
+  `handle`, `ownerObjectId` or `subclassMarker` (none exist in R12); LAYER
+  `isPlotting` and `lineweight` (R2000+); VPORT, VIEW, UCS and BLOCK_RECORD
+  fields added in later versions; DIMSTYLE variables, since R12 and AutoCAD
+  write only some of them; BLOCK `name2`, `xrefPath` and `ownerHandle`;
+  DICTIONARY `recordCloneFlag`. Where the DXF reference gives absence a
+  meaning, the parser fills the value instead: BLOCK `paperSpace` is `false`
+  without group 67, BLOCK `type` keeps the value `0` (it was dropped before),
+  DICTIONARY and ACDBDICTIONARYWDFLT `entries` are `[]` when empty, and VPORT
+  `frozenLayers` is `[]`. Generated handles (R12 files without group 5) are
+  numbers, so `handle` on entities and blocks is typed `string | number`.
+  DIMSTYLE `DIMFXLON` and `DIMTXTDIRECTION` are typed `boolean`, as group codes
+  290-299 are read. A UCS with `79 0` followed by `71`/`13` pairs keeps the first
+  pair in `orthographicType`/`orthographicOrigin`.
 
 - **SEQEND appears in `entities`.** SEQEND is now a parsed entity, so it shows
   up in `parsed.entities` and in `block.entities` after each POLYLINE vertex

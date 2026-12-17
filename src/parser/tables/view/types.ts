@@ -6,7 +6,7 @@ export interface ViewTableEntry extends CommonDxfTableEntry {
   /**
    * Parsed by group code `100`
    */
-  subclassMarker: 'AcDbViewTableRecord'
+  subclassMarker?: 'AcDbViewTableRecord'
   /**
    * Name of view
    *
@@ -72,11 +72,11 @@ export interface ViewTableEntry extends CommonDxfTableEntry {
   /**
    * Parsed by group code `281`
    * */
-  renderMode: RenderMode
+  renderMode?: RenderMode
   /** Parsed by group code `72` */
-  isUcsAssociated: boolean
+  isUcsAssociated?: boolean
   /** Parsed by group code `73` */
-  isPlottable: boolean
+  isPlottable?: boolean
   /** Parsed by group code `332` */
   backgroundSoftId?: string
   /** Parsed by group code `334` */

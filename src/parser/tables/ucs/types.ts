@@ -9,7 +9,7 @@ export interface CommonUcsTableEntry extends CommonDxfTableEntry {
   /**
    * Parsed by group code `100`
    */
-  subclassMarker: 'AcDbUCSTableRecord'
+  subclassMarker?: 'AcDbUCSTableRecord'
   /**
    * Name of the UCS
    *
@@ -47,7 +47,7 @@ export interface CommonUcsTableEntry extends CommonDxfTableEntry {
    *
    * Parsed by group code `146`
    */
-  elevation: number
+  elevation?: number
   /**
    * Indicates whether this UCS is orthographic.
    *
@@ -91,8 +91,12 @@ export interface NonOrthographicUcsTableEntry extends CommonUcsTableEntry {
    * Parsed by group code `79`
    */
   isOrthographic?: false
-  orthographicType?: undefined
-  orthographicOrigin?: undefined
+  /**
+   * Groups 71 and 13/23/33. The reference writes 79 as 0 and then optional
+   * pairs of orthographic type and origin; only the first pair is kept.
+   */
+  orthographicType?: OrthographicType
+  orthographicOrigin?: Point3D
 }
 
 export interface OrthographicUcsTableEntry extends CommonUcsTableEntry {
