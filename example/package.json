@@ -1,0 +1,19 @@
+{
+  "name": "dxf-json-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Browser example for dxf-json: parse a DXF file and inspect the JSON",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
+    "@fontsource/host-grotesk": "^5.3.1",
+    "pretendard": "^1.3.9",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4"
+  }
+}
