@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dxf-json example: read a DXF file as JSON in the browser</title>
+    <meta
+      name="description"
+      content="Parse a DXF file in the browser with dxf-json and look through its header, entities, tables, blocks and objects."
+    />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <a class="wordmark" href="./" aria-label="dxf-json example home" data-i18n-aria-label="nav.home">dxf-json</a>
+        <nav class="topbar__links" aria-label="Links" data-i18n-aria-label="nav.label">
+          <a href="https://github.com/dotoritos-kim/dxf-json">GitHub</a>
+          <a href="https://www.npmjs.com/package/dxf-json">npm</a>
+          <a href="https://github.com/dotoritos-kim/dxf-json/blob/main/docs/return-types.md" data-i18n="nav.docs">Return types</a>
+          <a id="lang-switch" href="?lang=ko" data-i18n="nav.switch">한국어</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="load" aria-labelledby="load-title">
+        <div class="load__intro">
+          <h1 id="load-title" data-i18n="load.title">DXF to JSON, in your browser</h1>
+          <p class="lead" data-i18n="load.lead">The file never leaves this tab: dxf-json reads it in a web worker.</p>
+
+          <label class="drop" id="drop">
+            <input id="file" type="file" name="dxf" accept=".dxf,application/dxf,image/vnd.dxf" class="visually-hidden" />
+            <span class="drop__main" data-i18n="drop.main">Drop a DXF file here, or click to choose one</span>
+            <span class="drop__sub" data-i18n="drop.sub">ASCII and binary DXF both work</span>
+          </label>
+          <div class="load__actions">
+            <button type="button" class="btn btn--primary" id="sample" data-i18n="sample.button">Try the sample drawing</button>
+            <span class="hint" id="sample-hint">sample/A_000217.dxf, 3.6 MB</span>
+          </div>
+        </div>
+
+        <form class="options" id="options" aria-label="Parser options" data-i18n-aria-label="options.label">
+          <div class="field">
+            <label for="opt-method" data-i18n="options.method">Method</label>
+            <select id="opt-method" name="method">
+              <option value="buffer" data-i18n="options.method.buffer">parseBuffer, all at once</option>
+              <option value="stream" data-i18n="options.method.stream">DxfStreamParser, chunk by chunk</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="opt-encoding" data-i18n="options.encoding">Encoding (ASCII DXF)</label>
+            <select id="opt-encoding" name="encoding">
+              <option value="utf-8">utf-8</option>
+              <option value="euc-kr">euc-kr (cp949)</option>
+              <option value="windows-1252">windows-1252</option>
+              <option value="shift_jis">shift_jis</option>
+              <option value="gbk">gbk</option>
+              <option value="big5">big5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="opt-thumb" data-i18n="options.thumb">Thumbnail format</label>
+            <select id="opt-thumb" name="thumbnailImageFormat">
+              <option value="base64">base64</option>
+              <option value="hex">hex</option>
+              <option value="buffer">buffer</option>
+            </select>
+          </div>
+          <div class="code" aria-live="off">
+            <div class="code__head" data-i18n="options.code">Code for these settings</div>
+            <pre><code id="code"></code></pre>
+          </div>
+        </form>
+      </section>
+
+      <section class="result" id="result" aria-live="polite">
+        <div class="state state--empty" id="state-empty">
+          <h2 data-i18n="empty.title">No file read yet</h2>
+          <p data-i18n="empty.body">Choose a file or load the sample, and its header, entities, tables, blocks and objects show up here. The drawing itself is not rendered.</p>
+        </div>
+        <div class="state state--loading" id="state-loading" hidden>
+          <h2 id="loading-title">Reading</h2>
+          <div class="bar" aria-hidden="true"><span class="bar__fill" id="bar"></span></div>
+          <p class="measured" id="loading-text">0 B</p>
+        </div>
+        <div class="state state--error" id="state-error" hidden role="alert">
+          <h2 data-i18n="error.title">This file could not be read</h2>
+          <pre class="measured error-text" id="error-text"></pre>
+          <p data-i18n="error.body">Try another encoding or the other method. If it looks like a parser bug, please open a GitHub issue.</p>
+          <button type="button" class="btn" id="retry" data-i18n="error.retry">Read again</button>
+        </div>
+        <div id="state-full" hidden></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <p data-i18n="footer">dxf-json, GPL-3.0. This example lives in the repository’s example folder and uses src as is.</p>
+      </div>
+    </footer>
+
+    <noscript><p class="container">This example reads files with JavaScript. Please turn scripts on.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
