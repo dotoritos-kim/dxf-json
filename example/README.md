@@ -20,5 +20,6 @@ npm ci
 npm run dev       # or: npm run build && npm run preview
 ```
 
-It is published to GitHub Pages by `.github/workflows/example-pages.yml` on
-every push to `main` that touches `src`, `example` or `sample`.
+The live site is https://blog.dotoritos.net/dxf-json/. It is built from the
+`main` branch (with `BASE=/dxf-json/`) a few hours at most after a push.
+`.github/workflows/example-build.yml` checks on pull requests that it still builds.
