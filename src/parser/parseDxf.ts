@@ -9,6 +9,7 @@ import { parseThumbnailImage } from './thumbnailImage/parser.ts'
 import { parseAcdsData } from './acdsData/parser.ts'
 import { isMatched } from './shared/isMatched.ts'
 import type { ParsedDxf } from './types.ts'
+import type { DxfHeader } from '../types/dxfHeader.ts'
 
 /** Thumbnail image output format (see `DxfParserOptions.thumbnailImageFormat`). */
 export type ThumbnailImageFormat = 'base64' | 'hex' | 'buffer'
@@ -16,8 +17,13 @@ export type ThumbnailImageFormat = 'base64' | 'hex' | 'buffer'
 /** Returns an empty {@link ParsedDxf} skeleton. */
 export function createEmptyDxf(): ParsedDxf {
   return {
-    // @ts-ignore
-    header: {},
+    // Only the header is cast: it is filled from the file, so its default
+    // variables are not known here. Every other field is checked, so a field
+    // added to ParsedDxf cannot be left out by mistake.
+    header: {} as DxfHeader,
+    // Stays [] when the file has no CLASSES section or no CLASS record;
+    // parseDxfClasses appends to it.
+    classes: [],
     blocks: {},
     entities: [],
     tables: {},
