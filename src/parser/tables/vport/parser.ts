@@ -162,7 +162,10 @@ const VPortTableParserSnippets: DXFParserSnippet[] = [
   {
     code: [331, 441],
     name: 'frozenLayers',
-    parser: Identity,
+    // 441 is a handle, but the scanner reads 440-459 as integers ('2B' would
+    // become 2), so take the text as written.
+    parser: (curr, scanner) =>
+      curr.code === 441 ? scanner.lastRawValue() : curr.value,
     isMultiple: true,
   },
   {
@@ -271,4 +274,6 @@ const VPortTableParserSnippets: DXFParserSnippet[] = [
   ...CommonTableEntryParserSnippets,
 ]
 
-export const parseVPortTable = createRecordParser(VPortTableParserSnippets)
+export const parseVPortTable = createRecordParser(VPortTableParserSnippets, {
+  frozenLayers: [],
+})

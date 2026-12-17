@@ -1,7 +1,7 @@
 import type { CommonDxfTableEntry } from '../types.ts'
 
 export interface StyleTableEntry extends CommonDxfTableEntry {
-  subclassMarker: 'AcDbTextStyleTableRecord'
+  subclassMarker?: 'AcDbTextStyleTableRecord'
   name: string
   standardFlag: number
   fixedTextHeight: number

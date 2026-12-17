@@ -16,19 +16,19 @@ export interface BlockRecordTableEntry extends CommonDxfTableEntry {
    *
    * Parsed by group code `340`
    */
-  layoutObjects: string
+  layoutObjects?: string
   /**
    * Parsed by group code `70`
    */
-  insertionUnits: number
+  insertionUnits?: number
   /**
    * Parsed by group code `280`
    */
-  explodability: number
+  explodability?: number
   /**
    * Parsed by group code `281`
    */
-  scalability: number
+  scalability?: number
   /**
    * Binary data for bitmap preview (optional)
    *
