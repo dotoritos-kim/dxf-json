@@ -14,7 +14,7 @@
 
 DXF parser with rich type definitions.
 
-Try it in the browser: **[example site](https://dotoritos-kim.github.io/dxf-json/)** (drop a DXF file and look through the parsed JSON; source in [`example/`](example/)).
+Try it in the browser: **[example site](https://blog.dotoritos.net/dxf-json/)** (drop a DXF file and look through the parsed JSON; source in [`example/`](example/)).
 
 > [!CAUTION]
 > This is parser is not in stable state yet. Until version 1.0, we may often change name or type of the variables. We're adding rich unit/integration test, but there might be unexpected bug or uncovered situation. Note that [official DXF specification](https://documentation.help/AutoCAD-DXF/) is poorly documented, so that many informations are missing and even errors exist. Use your own risk. Thank you for your consideration.

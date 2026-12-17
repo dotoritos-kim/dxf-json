@@ -1,0 +1,36 @@
+# Checks that the example site still builds. The site itself is built and served
+# at https://blog.dotoritos.net/dxf-json/ from the dxf-json main branch.
+name: Example site build
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'example/**'
+      - 'sample/**'
+      - '.github/workflows/example-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: example-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # the example imports ../src, which needs the library's own dependencies
+      - run: npm ci
+      - run: npm ci
+        working-directory: example
+      - run: npm run build
+        working-directory: example
+        env:
+          BASE: /dxf-json/
