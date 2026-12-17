@@ -1,0 +1,59 @@
+name: Example site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'example/**'
+      - 'sample/**'
+      - '.github/workflows/example-pages.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'example/**'
+      - 'sample/**'
+      - '.github/workflows/example-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: example-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # the example imports ../src, which needs the library's own dependencies
+      - run: npm ci
+      - run: npm ci
+        working-directory: example
+      - run: npm run build
+        working-directory: example
+        env:
+          BASE: /dxf-json/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: example/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
