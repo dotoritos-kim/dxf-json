@@ -12,7 +12,12 @@ import type { XData } from '../shared/xdata/types.ts'
 
 export interface CommonDxfEntity {
   type: string
-  handle: string
+  /**
+   * Group code 5, a hexadecimal string. When the file has no handle (e.g. R12
+   * with handles off), a generated **number** from a module-wide counter
+   * (see `ensureHandle`), kept for backward compatibility.
+   */
+  handle: string | number
   ownerBlockRecordSoftId?: string
   isInPaperSpace?: boolean
   layer: string

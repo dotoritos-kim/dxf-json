@@ -1,7 +1,7 @@
 import type { CommonDxfTableEntry } from '../types.ts'
 
 export interface AppIdTableEntry extends CommonDxfTableEntry {
-  subclassMarker: 'AcDbRegAppTableRecord'
+  subclassMarker?: 'AcDbRegAppTableRecord'
   /**
    * User-supplied (or application-supplied) application name (for extended data).
    * These table entries maintain a set of names for all registered applications.

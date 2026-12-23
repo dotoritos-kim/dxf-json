@@ -3,13 +3,13 @@ import type { XData } from '../../shared/xdata/types.ts'
 import type { CommonDxfTableEntry } from '../types.ts'
 
 export interface LayerTableEntry extends CommonDxfTableEntry {
-  subclassMarker: 'AcDbLayerTableRecord'
+  subclassMarker?: 'AcDbLayerTableRecord'
   name: string
   standardFlag: number
   colorIndex: ColorIndex
   lineType: string
-  isPlotting: boolean
-  lineweight: number
+  isPlotting?: boolean
+  lineweight?: number
   plotStyleNameObjectId?: string
   materialObjectId?: string
   /** 348: hard-pointer handle written after 347 by newer AutoCAD; meaning undocumented, kept raw. */

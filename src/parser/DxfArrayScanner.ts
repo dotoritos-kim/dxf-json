@@ -68,6 +68,17 @@ export class DxfArrayScanner {
     return group
   }
 
+  /**
+   * The value of the group last returned by {@link next}, as written in the
+   * file (without a trailing `\r` and surrounding spaces), before any number
+   * conversion. For groups whose meaning differs from their code range, such
+   * as a handle in an integer code.
+   */
+  lastRawValue(): string {
+    const raw = this._data[this._pointer - 1] ?? ''
+    return (raw.endsWith('\r') ? raw.slice(0, -1) : raw).trim()
+  }
+
   peek() {
     if (!this.hasNext()) {
       if (!this._eof)

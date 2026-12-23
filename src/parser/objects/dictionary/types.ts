@@ -4,7 +4,7 @@ import type { RecordCloneFlag } from '../consts.ts'
 export interface DictionaryDXFObject extends CommonDXFObject {
   subclassMarker: 'AcDbDictionary'
   isHardOwned?: boolean
-  recordCloneFlag: RecordCloneFlag
+  recordCloneFlag?: RecordCloneFlag
   entries: { name: string; objectSoftId?: string; objectHardId?: string }[]
 }
 

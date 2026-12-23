@@ -28,7 +28,8 @@ export function parseBlocks(curr: ScannerGroup, scanner: DxfArrayScanner) {
 }
 
 export function parseBlock(curr: ScannerGroup, scanner: DxfArrayScanner) {
-  let block: any = {}
+  // Group 67 is only written for paper space blocks; absent means model space.
+  let block: any = { paperSpace: false }
 
   while (!isMatched(curr, 0, 'EOF')) {
     // A block cut off by the end of the section (no ENDBLK): end the block
@@ -80,9 +81,8 @@ export function parseBlock(curr: ScannerGroup, scanner: DxfArrayScanner) {
         block.paperSpace = curr.value && curr.value == 1 ? true : false
         break
       case 70:
-        if (curr.value !== 0) {
-          block.type = curr.value
-        }
+        // 0 is the usual value (no flags) and must be kept: DxfBlock.type is required.
+        block.type = curr.value
         break
       case 100:
         // ignore class markers
