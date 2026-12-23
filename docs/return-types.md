@@ -49,7 +49,7 @@ interface ParsedDxf {
 | Field            | Source section        | Notes |
 | ---------------- | --------------------- | ----- |
 | `header`         | `HEADER`              | Header variables keyed by name without `$` (see `src/types/dxfHeader.ts`). `{}` when the section is missing. |
-| `classes`        | `CLASSES`             | One `DxfClass` per `0 CLASS`. |
+| `classes`        | `CLASSES`             | One `DxfClass` per `0 CLASS`, from every `CLASSES` section in file order. `[]` when the section is missing or has no `CLASS` record (before this, the key was left out). |
 | `tables`         | `TABLES`              | Keyed by table name. APPID, BLOCK_RECORD, DIMSTYLE, LAYER, LTYPE, STYLE, UCS, VIEW and VPORT are parsed and all nine are declared in the type. Each `DxfTable` holds its records in `entries`. Any other table name still appears as a key (`{ name, entries: [] }`), but its records are not parsed. |
 | `blocks`         | `BLOCKS`              | Keyed by block name. Each `DxfBlock` carries its own `entities` array, parsed with the same entity parsers as the `ENTITIES` section. |
 | `entities`       | `ENTITIES`            | Model/paper space entities in file order. Narrow by `type` (see below). |
