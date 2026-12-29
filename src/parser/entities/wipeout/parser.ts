@@ -11,6 +11,8 @@ import type { WipeoutEntity } from './types.ts'
 
 const DefaultWipeoutEntity = {
   brightness: 50,
+  contrast: 50,
+  // Misspelled name of `contrast` in earlier versions, kept for compatibility
   constrast: 50,
   fade: 0,
 }

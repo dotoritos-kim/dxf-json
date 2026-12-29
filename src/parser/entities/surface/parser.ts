@@ -191,9 +191,6 @@ function createSurfaceParserClass<T>(
     parseEntity(scanner: DxfArrayScanner, curr: ScannerGroup): T {
       const entity = {} as any
       this.parser(curr, scanner, entity)
-      // temporary fields of createLongStringSnippet
-      delete entity._code1text
-      delete entity._code3text
       return entity as T
     }
   }

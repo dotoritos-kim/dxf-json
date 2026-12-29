@@ -234,14 +234,31 @@ export const CommonEntitySnippets: DXFParserSnippet[] = [
   },
 ]
 
-// Records whose long string is complete: a second group 1 was seen.
+interface LongStringState {
+  /** Joined group 3 chunks */
+  code3Text: string
+  /** The first group 1 */
+  code1Text?: string
+  /** The long string is complete: a second group 1 was seen. */
+  isClosed: boolean
+}
+
+// Parsing state of the long string of each record.
 // Kept outside the entity so nothing extra shows up in the output.
-const longStringClosed = new WeakSet<object>()
+const longStringStates = new WeakMap<object, LongStringState>()
+
+function getLongStringState(entity: object): LongStringState {
+  let state = longStringStates.get(entity)
+  if (!state) {
+    state = { code3Text: '', isClosed: false }
+    longStringStates.set(entity, state)
+  }
+  return state
+}
 
 /**
  * This embeds the text separated in mulitple code 1 and code 3.
- * Note that this inject _code3text to ensure the order,
- * and this shouldn't be used for public.
+ * This shouldn't be used for public.
  *
  * `fieldName` keeps its historical value: the group 3 chunks plus the first
  * group 1. Groups 1/3 after a second group 1 (multi-line ACIS data) do not
@@ -272,9 +289,10 @@ export function createLongStringSnippet(
       name: fieldName,
       parser(curr, _, entity) {
         pushLine(entity, curr.value, true)
-        if (longStringClosed.has(entity)) return entity[fieldName]
-        entity._code3text = (entity._code3text ?? '') + curr.value
-        return entity._code3text + (entity._code1text ?? '')
+        const state = getLongStringState(entity)
+        if (state.isClosed) return entity[fieldName]
+        state.code3Text += curr.value
+        return state.code3Text + (state.code1Text ?? '')
       },
       isMultiple: true,
       isReducible: true,
@@ -284,12 +302,11 @@ export function createLongStringSnippet(
       name: fieldName,
       parser(curr, _, entity) {
         pushLine(entity, curr.value, false)
-        if (entity._code1text !== undefined) {
-          longStringClosed.add(entity)
-        }
-        if (longStringClosed.has(entity)) return entity[fieldName]
-        entity._code1text = curr.value
-        return (entity._code3text ?? '') + entity._code1text
+        const state = getLongStringState(entity)
+        if (state.code1Text !== undefined) state.isClosed = true
+        if (state.isClosed) return entity[fieldName]
+        state.code1Text = String(curr.value)
+        return state.code3Text + state.code1Text
       },
       isMultiple: true,
       isReducible: true,

@@ -1,5 +1,6 @@
 import { BoundaryPathEdgeType } from '../../../../consts/hatch.ts'
 import { parsePoint } from '../../../shared/parsePoint.ts'
+import type { DxfArrayScanner } from '../../../DxfArrayScanner.ts'
 import {
   createParser,
   DXFParserSnippet,
@@ -162,23 +163,55 @@ const EdgeSnippetMap = {
   [BoundaryPathEdgeType.Spline]: SplineEdgeSnippets,
 }
 
+/**
+ * Codes that end the data of an edge: the next edge (72), the source boundary
+ * objects (330), the next path (92), the HATCH groups after the paths, and
+ * codes that start something else in any record.
+ * None of them is used inside an edge of a known type.
+ */
+const CodesAfterEdge = new Set([
+  0, 41, 47, 52, 53, 72, 75, 76, 77, 78, 92, 98, 100, 101, 102, 210, 330, 450,
+  1001,
+])
+
+/**
+ * Skips the data of an edge of unknown type, so that its points are not read
+ * as groups of the path or of the HATCH (seed points, offset vector, ...).
+ */
+function skipUnknownEdge(scanner: DxfArrayScanner) {
+  while (scanner.hasNext() && !CodesAfterEdge.has(scanner.peek().code)) {
+    if (scanner.next().code !== 97) continue
+
+    // 97 is the number of source boundary objects of the path when the path
+    // ends there (330 or a group after the path comes next). Otherwise it is
+    // the number of fit data of a spline-like edge.
+    const nextCode = scanner.hasNext() ? scanner.peek().code : 0
+    if (nextCode !== 72 && CodesAfterEdge.has(nextCode)) {
+      scanner.rewind()
+      return
+    }
+  }
+}
+
 export const EdgeBoundaryPathDataSnippets: DXFParserSnippet[] = [
   ...CommonBoundaryPathDataSnippets,
   {
     code: 72,
-    name: 'edges',
-    parser(curr, scanner) {
+    // stores into `edges` itself, to leave out edges of unknown type
+    parser(curr, scanner, entity) {
+      const edges = (entity.edges ??= [])
       const edge = { type: curr.value }
-      const parser = createParser(
-        EdgeSnippetMap[edge.type as BoundaryPathEdgeType],
-      )
+      const snippets = EdgeSnippetMap[edge.type as BoundaryPathEdgeType]
 
-      if (!parser) {
-        throw new Error(`Invalid edge type ${edge.type}`)
+      if (!snippets) {
+        // leave the edge out and go on with the rest of the file
+        if (scanner.debug) console.warn(`Invalid edge type ${edge.type}`)
+        skipUnknownEdge(scanner)
+        return
       }
       curr = scanner.next()
-      parser(curr, scanner, edge)
-      return edge
+      createParser(snippets)(curr, scanner, edge)
+      edges.push(edge)
     },
     isMultiple: true,
   },
