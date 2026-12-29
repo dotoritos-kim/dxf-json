@@ -592,7 +592,7 @@ edges to draw. The older `shape` member of `FaceEntity` is never filled.
 | `imageDefHardId` | `string` | 340 | — | Hard reference to imagedef |
 | `displayFlag` | `number` | 70 | — | Image display properties |
 | `isClipping` | `boolean` | 280 | — | Clipping state |
-| `brightness` / `contrast` / `fade` | `number` | 281 / 282 / 283 | `50` / — / `0` | Display values (note: the default object sets `constrast: 50`, a legacy spelling kept for compatibility) |
+| `brightness` / `contrast` / `fade` | `number` | 281 / 282 / 283 | `50` / `50` / `0` | Display values (note: `constrast: 50`, a misspelled duplicate from earlier versions, is still set but deprecated) |
 | `imageDefReactorHardId` | `string` | 360 | — | Hard reference to imagedef_reactor |
 | `boundaryType` | `number` | 71 | — | 1 = rectangular, 2 = polygonal |
 | `numberOfVertices` | `number` | 91 | — | Number of clip boundary vertices |
@@ -842,6 +842,15 @@ markers. Point coordinates stay separate groups (10, 20, 30, ...).
   variables such as `$EXTMIN` were missing). It now parses ASCII DXF
   incrementally with the same section parsers as `DxfParser.parseBuffer`, so its
   `dxf` equals the `DxfParser` result, without keeping the whole file in memory.
+- **HATCH edges of unknown type.** A boundary edge whose type (group `72`) is
+  not 1-4 used to throw, so the whole file failed to parse. Such an
+  edge is now left out of `edges` and the rest of the file is read. The
+  boundary is incomplete when `edges.length` is less than `numberOfEdges`.
+- **No temporary fields for long strings (3DSOLID, BODY, REGION, MTEXT).**
+  `_code1text` / `_code3text`, internal copies of the `data` / `text` parts,
+  are no longer left on the entity, nor on `embeddedMText` of ATTRIB / ATTDEF.
+- **`contrast` (WIPEOUT).** `50` when group `282` is absent; it used to be
+  missing because the default was only stored as `constrast`.
 - **Comparing with an older version.** `npm run compare:parse --
   <file-or-folder>` parses every `.dxf` file (folders recursively) with the
   current source and with a baseline, both through `parseSync`, and reports

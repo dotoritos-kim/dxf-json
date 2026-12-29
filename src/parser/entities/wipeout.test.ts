@@ -64,6 +64,20 @@ describe('WIPEOUT', () => {
     expect(line.type).toBe('LINE')
   })
 
+  it('defaults contrast to 50 when 282 is absent', () => {
+    const [w] = parseEntities(WIPEOUT.filter(([c]) => c !== 282))
+    expect(w.contrast).toBe(50)
+    // deprecated misspelled field, kept for compatibility
+    expect(w.constrast).toBe(50)
+  })
+
+  it('keeps the 282 value over the default contrast', () => {
+    const [w] = parseEntities(
+      WIPEOUT.map(([c, v]): Pair => (c === 282 ? [c, 20] : [c, v])),
+    )
+    expect(w.contrast).toBe(20)
+  })
+
   it('omits clipMode when 290 is absent', () => {
     const [w] = parseEntities(WIPEOUT.filter(([c]) => c !== 290))
     expect(w).not.toHaveProperty('clipMode')

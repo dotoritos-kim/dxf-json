@@ -19,7 +19,12 @@ export interface PolylineBoundaryPath extends BoundaryPathBase {
 export interface EdgeBoundaryPath<
   EdgeType extends BoundaryPathEdge,
 > extends BoundaryPathBase {
+  /** Group 93 as written in the file */
   numberOfEdges: number
+  /**
+   * Edges of unknown type (group 72 not in BoundaryPathEdgeType) are left out,
+   * so this can be shorter than `numberOfEdges`.
+   */
   edges: EdgeType[]
 }
 
